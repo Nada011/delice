@@ -29,6 +29,9 @@ yarn-error.log
 !.vscode/mcp.json
 .history/*
 
+# OpenAPI (generated for ng-openapi-gen)
+/openapi/.delice-api.processed.json
+
 # Miscellaneous
 /.angular/cache
 .sass-cache/

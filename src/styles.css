@@ -1,1 +1,12 @@
-/* You can add global styles to this file, and also import other style files */
+/* Styles globaux : modules dans src/css/ (reutilisables, sans dupliquer la logique). */
+@import './css/variables.css';
+@import './css/base.css';
+@import './css/auth-layout.css';
+@import './css/buttons.css';
+@import './css/forms.css';
+@import './css/modals.css';
+@import './css/topbar.css';
+@import './css/tables-global.css';
+@import './css/layout-dashboard.css';
+@import './css/budget.css';
+@import './css/admin-shell.css';
