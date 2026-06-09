@@ -1,0 +1,21 @@
+<header class="topbar">
+  <div class="title">
+    <h1>{{ title }}</h1>
+  </div>
+
+  <div class="topbar-right">
+    <div class="user-chip" *ngIf="userName">
+      <div class="avatar-wrap">
+        <span class="avatar" aria-hidden="true">{{ userInitial || '?' }}</span>
+        <span class="status-dot" aria-hidden="true"></span>
+      </div>
+      <div class="user-meta">
+        <strong>{{ userName }}</strong>
+        <small>{{ userEmail }}</small>
+      </div>
+    </div>
+    <button type="button" class="icon-btn" (click)="logout()" data-tooltip="Deconnecter" aria-label="Deconnecter">
+      <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+    </button>
+  </div>
+</header>

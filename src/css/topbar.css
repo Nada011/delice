@@ -1,0 +1,128 @@
+.topbar {
+  background: #fff;
+  border: 1px solid #d9e3f2;
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.title h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: #0f1f3d;
+}
+
+.topbar-right {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.topbar .icon-btn {
+  width: 36px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  border: none;
+  background: transparent;
+  color: #234069;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+.topbar .icon-btn i {
+  font-size: 1.05rem;
+  line-height: 1;
+  display: block;
+}
+
+.topbar .icon-btn:hover {
+  background: #eaf1ff;
+  color: #1d3d98;
+  border-radius: 10px;
+}
+
+.topbar .icon-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%) translateY(3px);
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #132756;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.16s ease;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.topbar .icon-btn:hover::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.avatar-wrap {
+  position: relative;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: linear-gradient(135deg, #2946d3, #56b6c6);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.status-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #24c062;
+  border: 2px solid #fff;
+}
+
+.user-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.user-meta strong {
+  color: #1a2d4d;
+  font-size: 0.86rem;
+  line-height: 1.1;
+}
+
+.user-meta small {
+  color: #6b7f9f;
+  font-size: 0.75rem;
+  line-height: 1.1;
+}

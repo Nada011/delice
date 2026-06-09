@@ -1,0 +1,122 @@
+<app-page title="Gestion des categories">
+      <section class="table-card">
+        <div class="table-head">
+         
+          <div class="table-filters">
+            <div class="search">
+              <input type="text" [formControl]="searchControl" placeholder="Chercher categorie..." />
+            </div>
+          </div>
+          <div class="table-actions">
+            <button type="button" class="icon-btn" (click)="openCreate()" data-tooltip="Ajouter" aria-label="Ajouter">
+              <i class="bi bi-plus-lg"></i>
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
+              (click)="loadCategories()"
+              data-tooltip="Actualiser"
+              aria-label="Actualiser"
+            >
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </div>
+        </div>
+
+        <p class="list-loading" *ngIf="isLoadingList">Chargement des categories...</p>
+        <p class="empty" *ngIf="!isLoadingList && filteredCategories.length === 0">Aucun resultat.</p>
+
+        <div class="table-scroll" *ngIf="!isLoadingList && filteredCategories.length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nom</th>
+              <th>Description</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of filteredCategories; trackBy: trackByCategoryId">
+              <td>{{ c.id }}</td>
+              <td>{{ c.nom }}</td>
+              <td>{{ c.description || '-' }}</td>
+              <td class="row-actions">
+                <button
+                  type="button"
+                  class="icon-btn"
+                  (click)="editCategory(c)"
+                  data-tooltip="Modifier"
+                  aria-label="Modifier"
+                >
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  (click)="requestDelete(c)"
+                  data-tooltip="Supprimer"
+                  aria-label="Supprimer"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+</app-page>
+
+<section class="modal-backdrop" *ngIf="showModal">
+  <article class="modal-card modal-wide" role="dialog" aria-modal="true" aria-label="Categorie">
+    <div class="modal-card-head">
+      <h3>{{ editingId ? 'Modifier categorie' : 'Ajouter categorie' }}</h3>
+      <button type="button" class="icon-close" (click)="closeModal()" aria-label="Fermer">×</button>
+    </div>
+    <form class="auth-form modal-form" [formGroup]="categoryForm" (ngSubmit)="saveCategory()">
+      <div class="form-grid">
+        <div class="field field--full">
+          <label for="nom">Nom *</label>
+          <input id="nom" type="text" formControlName="nom" />
+          <small class="field-error" *ngIf="isInvalid('nom')">Requis</small>
+        </div>
+        <div class="field field--full">
+          <label for="description">Description</label>
+          <input id="description" type="text" formControlName="description" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary" (click)="closeModal()">Annuler</button>
+        <button type="submit" [disabled]="isSaving">{{ isSaving ? 'Enregistrement...' : 'Enregistrer' }}</button>
+      </div>
+    </form>
+  </article>
+</section>
+
+<section class="modal-backdrop" *ngIf="showDeleteConfirm">
+  <article class="modal-card" role="dialog" aria-modal="true" aria-label="Supprimer">
+    <div class="modal-card-head">
+      <h3>Confirmer la suppression</h3>
+      <button type="button" class="icon-close" (click)="cancelDelete()" aria-label="Fermer">×</button>
+    </div>
+    <p>{{ deleteConfirmMessage() }}</p>
+    <div class="modal-actions">
+      <button type="button" class="secondary" (click)="cancelDelete()" [disabled]="isSaving">Annuler</button>
+      <button type="button" class="danger" (click)="confirmDelete()" [disabled]="isSaving">
+        {{ isSaving ? '...' : 'Valider' }}
+      </button>
+    </div>
+  </article>
+</section>
+
+<section class="modal-backdrop" *ngIf="modalMessage">
+  <article class="modal-card" role="dialog" aria-modal="true" aria-label="Erreur">
+    <div class="modal-card-head">
+      <h3>{{ modalTitle }}</h3>
+      <button type="button" class="icon-close" (click)="closeInfoModal()" aria-label="Fermer">×</button>
+    </div>
+    <p>{{ modalMessage }}</p>
+  </article>
+</section>

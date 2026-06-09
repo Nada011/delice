@@ -1,0 +1,252 @@
+<app-page title="Dashboard technicien">
+  @if (isLoading) {
+    <p class="list-loading">Chargement...</p>
+  } @else {
+    <section class="table-card dash-filters">
+      <div class="table-head">
+        <h2>Vue d&apos;ensemble</h2>
+        <div class="table-actions">
+          <button type="button" class="icon-btn" (click)="load()" title="Actualiser" data-tooltip="Actualiser" aria-label="Actualiser">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+        </div>
+      </div>
+      <div class="table-filters">
+        <div class="search">
+          <input
+            type="text"
+            [formControl]="searchControl"
+            placeholder="Rechercher (equipement, description, statut...)"
+          />
+        </div>
+        <select class="filter-select" [formControl]="maintenanceStatutFilterControl" aria-label="Filtre statut">
+          <option value="ALL">Tous statuts</option>
+          <option value="SIGNALEE">SIGNALEE</option>
+          <option value="EN_COURS">EN_COURS</option>
+          <option value="TERMINEE">TERMINEE</option>
+          <option value="ANNULEE">ANNULEE</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="stats">
+      <article class="stat">
+        <p>File d&apos;attente</p>
+        <strong>{{ fileAttente.length }}</strong>
+      </article>
+      <article class="stat">
+        <p>Toutes les maintenances</p>
+        <strong>{{ toutesMaintenances.length }}</strong>
+      </article>
+      <article class="stat">
+        <p>Signalees</p>
+        <strong>{{ techSignalees }}</strong>
+      </article>
+      <article class="stat">
+        <p>En cours</p>
+        <strong>{{ techEnCours }}</strong>
+      </article>
+    </section>
+
+    <section class="charts-grid">
+      <article class="chart-card">
+        <div class="chart-head"><h2>Repartition par statut</h2></div>
+        @if (techStatutChart) {
+          <apx-chart
+            [series]="techStatutChart.series"
+            [chart]="techStatutChart.chart"
+            [labels]="techStatutChart.labels"
+            [colors]="techStatutChart.colors"
+            [legend]="techStatutChart.legend"
+            [plotOptions]="techStatutChart.plotOptions"
+            [dataLabels]="techStatutChart.dataLabels"
+          ></apx-chart>
+        }
+      </article>
+      <article class="chart-card">
+        <div class="chart-head"><h2>Types d&apos;intervention</h2></div>
+        @if (techTypeChart) {
+          <apx-chart
+            [series]="techTypeChart.series"
+            [chart]="techTypeChart.chart"
+            [xaxis]="techTypeChart.xaxis"
+            [colors]="techTypeChart.colors"
+            [plotOptions]="techTypeChart.plotOptions"
+            [dataLabels]="techTypeChart.dataLabels"
+          ></apx-chart>
+        }
+      </article>
+    </section>
+
+    <section class="table-card" id="mt-file">
+      <div class="table-head">
+        <h2>File d&apos;attente — a prendre en charge</h2>
+      </div>
+      <ul class="icon-legend" aria-label="Legende des actions">
+        <li><i class="bi bi-eye" aria-hidden="true"></i> Voir le detail</li>
+        <li><i class="bi bi-person-check" aria-hidden="true"></i> Prendre en charge</li>
+      </ul>
+      <p class="empty" *ngIf="filteredFileAttente.length === 0">Rien en attente pour ce filtre.</p>
+      <div class="table-scroll" *ngIf="filteredFileAttente.length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Equipement</th>
+              <th>Description</th>
+              <th>Suivi</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let m of filteredFileAttente; trackBy: trackM">
+              <td>{{ m.id }}</td>
+              <td>#{{ m.equipementId }}</td>
+              <td>{{ m.description || '—' }}</td>
+              <td class="stepper-cell">
+                <app-maintenance-stepper [statut]="m.statutMaintenance" [compact]="true"></app-maintenance-stepper>
+              </td>
+              <td class="row-actions row-actions--labeled">
+                <button type="button" class="action-btn" (click)="openDetail(m)" title="Voir le detail" aria-label="Voir le detail">
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                  <span>Detail</span>
+                </button>
+                <button
+                  type="button"
+                  class="action-btn action-btn--primary"
+                  *ngIf="canPrendre(m)"
+                  (click)="prendre(m)"
+                  [disabled]="actionLoading"
+                  title="Prendre en charge"
+                  aria-label="Prendre en charge"
+                >
+                  <i class="bi bi-person-check" aria-hidden="true"></i>
+                  <span>Prendre</span>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="table-card" id="mt-liste">
+      <div class="table-head">
+        <h2>Toutes les interventions</h2>
+      </div>
+      <ul class="icon-legend" aria-label="Legende des actions">
+        <li><i class="bi bi-eye" aria-hidden="true"></i> Voir le detail</li>
+        <li><i class="bi bi-check2-circle" aria-hidden="true"></i> Cloturer</li>
+      </ul>
+      <p class="empty" *ngIf="filteredMaintenances.length === 0">Aucune maintenance pour ce filtre.</p>
+      <div class="table-scroll" *ngIf="filteredMaintenances.length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Equipement</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Suivi</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let m of filteredMaintenances; trackBy: trackM">
+              <td>{{ m.id }}</td>
+              <td>#{{ m.equipementId }}</td>
+              <td>{{ m.type || '—' }}</td>
+              <td>{{ m.dateMaintenance || '—' }}</td>
+              <td class="stepper-cell">
+                <app-maintenance-stepper [statut]="m.statutMaintenance" [compact]="true"></app-maintenance-stepper>
+              </td>
+              <td class="row-actions row-actions--labeled">
+                <button type="button" class="action-btn" (click)="openDetail(m)" title="Voir le detail" aria-label="Voir le detail">
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                  <span>Detail</span>
+                </button>
+                <button
+                  type="button"
+                  class="action-btn action-btn--success"
+                  *ngIf="canCloturer(m)"
+                  (click)="cloturer(m)"
+                  [disabled]="actionLoading"
+                  title="Cloturer l'intervention"
+                  aria-label="Cloturer"
+                >
+                  <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                  <span>Cloturer</span>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</app-page>
+
+<section class="modal-backdrop" *ngIf="showDetailModal">
+  <article class="modal-card modal-wide" role="dialog" aria-modal="true">
+    <div class="modal-head-row">
+      <h3>Detail equipement &amp; maintenances</h3>
+      <button type="button" class="icon-close" (click)="closeDetail()" aria-label="Fermer">×</button>
+    </div>
+    <p class="list-loading" *ngIf="loadingDetail">Chargement...</p>
+    <ng-container *ngIf="!loadingDetail && detailFocus">
+      <section class="maint-detail-block">
+        <h4 class="detail-section-title">Suivi de l'intervention #{{ detailFocus.id }}</h4>
+        <app-maintenance-stepper [statut]="detailFocus.statutMaintenance"></app-maintenance-stepper>
+        <p class="muted small">{{ detailFocus.type }} — {{ detailFocus.description }}</p>
+      </section>
+    </ng-container>
+    <ng-container *ngIf="!loadingDetail && detailEquipement">
+      <div class="equip-summary">
+        <p><strong>{{ detailEquipement.nom }}</strong> (ID {{ detailEquipement.id }})</p>
+        <p class="muted">{{ detailEquipement.description }}</p>
+        <p>
+          Statut equipement :
+          <span [class]="equipementStatutClass(detailEquipement.statut)">{{ detailEquipement.statut || '—' }}</span>
+        </p>
+      </div>
+      <h4 class="timeline-title">Historique des maintenances</h4>
+      <ul class="timeline">
+        <li *ngFor="let step of detailTimeline; trackBy: trackM" [class.focus]="step.id === detailFocus?.id">
+          <div class="timeline-dot" [ngClass]="maintenanceDotClass(step.statutMaintenance)"></div>
+          <div class="timeline-body">
+            <div class="timeline-meta">
+              <span [class]="maintenancePillClass(step.statutMaintenance)">{{ step.statutMaintenance }}</span>
+              <span class="muted" *ngIf="step.dateMaintenance">{{ step.dateMaintenance }}</span>
+            </div>
+            <p class="timeline-desc">{{ step.description }}</p>
+            <p class="muted small">#{{ step.id }} — {{ step.type }} — Tech #{{ step.technicienId ?? '—' }}</p>
+          </div>
+        </li>
+      </ul>
+      <div class="modal-actions" *ngIf="detailFocus">
+        <button type="button" *ngIf="canPrendre(detailFocus)" (click)="prendre(detailFocus)" [disabled]="actionLoading">
+          Prendre en charge
+        </button>
+        <button
+          type="button"
+          class="danger-text"
+          *ngIf="canCloturer(detailFocus)"
+          (click)="cloturer(detailFocus)"
+          [disabled]="actionLoading"
+        >
+          Cloturer
+        </button>
+      </div>
+    </ng-container>
+  </article>
+</section>
+
+<section class="modal-backdrop" *ngIf="modalMessage">
+  <article class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-card-head">
+      <h3>{{ modalTitle }}</h3>
+      <button type="button" class="icon-close" (click)="closeToast()" aria-label="Fermer">×</button>
+    </div>
+    <p>{{ modalMessage }}</p>
+  </article>
+</section>

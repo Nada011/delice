@@ -1,0 +1,326 @@
+<app-page title="Dashboard admin">
+      @if (isLoading) {
+        <p class="list-loading">Chargement du tableau de bord...</p>
+      } @else {
+        <header class="dash-hero">
+          <div class="dash-hero-text">
+            <p class="dash-hero-kicker">Delice · Administration</p>
+            <h1 class="dash-hero-title">Tableau de bord</h1>
+            <p class="dash-hero-sub">Parc informatique — utilisateurs, equipements et affectations</p>
+          </div>
+        </header>
+
+        <section class="stats stats--modern" aria-label="Indicateurs cles">
+          <article class="stat stat--users">
+            <span class="stat-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+            <div class="stat-body">
+              <p>Utilisateurs</p>
+              <strong>{{ totalUsers }}</strong>
+              <span class="stat-hint">{{ activeUsers }} actifs</span>
+            </div>
+          </article>
+          <article class="stat stat--equip">
+            <span class="stat-icon" aria-hidden="true"><i class="bi bi-pc-display"></i></span>
+            <div class="stat-body">
+              <p>Parc informatique</p>
+              <strong>{{ parcTotals.total }}</strong>
+              <span class="stat-hint">{{ parcTotals.disponibles }} disponibles</span>
+            </div>
+          </article>
+          <article class="stat stat--maint">
+            <span class="stat-icon" aria-hidden="true"><i class="bi bi-tools"></i></span>
+            <div class="stat-body">
+              <p>En maintenance</p>
+              <strong>{{ equipementsEnMaintenance }}</strong>
+              <span class="stat-hint">unites IT</span>
+            </div>
+          </article>
+          <article class="stat stat--aff">
+            <span class="stat-icon" aria-hidden="true"><i class="bi bi-link-45deg"></i></span>
+            <div class="stat-body">
+              <p>Affectations</p>
+              <strong>{{ affectationsEnCours }}</strong>
+              <span class="stat-hint">en cours</span>
+            </div>
+          </article>
+        </section>
+
+        @if (parcEquipements.length > 0) {
+          <section class="parc-overview" aria-label="Parc informatique par categorie">
+            <header class="parc-overview-head">
+              <div>
+                <h2 class="parc-overview-title">Parc informatique</h2>
+                <p class="parc-overview-sub">Informatique · Reseau · Bureautique</p>
+              </div>
+              <div class="parc-totals">
+                <span class="parc-total-chip parc-total-chip--all">{{ parcTotals.total }} unites</span>
+                <span class="parc-total-chip parc-total-chip--ok">{{ parcTotals.disponibles }} dispo</span>
+                <span class="parc-total-chip parc-total-chip--warn">{{ parcTotals.affectees }} affectees</span>
+                <span class="parc-total-chip parc-total-chip--muted">{{ parcTotals.maintenance }} maintenance</span>
+              </div>
+            </header>
+
+            <div class="parc-cat-grid">
+              @for (cat of stockSummariesByCategorie; track cat.categorieId ?? cat.categorieNom) {
+                <article class="parc-cat-card">
+                  <div class="parc-cat-card-head">
+                    <span class="parc-cat-icon" aria-hidden="true"><i class="bi" [ngClass]="cat.icon"></i></span>
+                    <div class="parc-cat-titles">
+                      <h3>{{ cat.categorieNom }}</h3>
+                      <p>{{ cat.total }} unite(s)</p>
+                    </div>
+                    <span class="parc-cat-pct">{{ stockPercent(cat.disponibles, cat.total) }}% dispo</span>
+                  </div>
+
+                  <div class="parc-progress" role="presentation" aria-hidden="true">
+                    <span
+                      class="parc-progress-seg parc-progress-seg--ok"
+                      [style.width.%]="stockPercent(cat.disponibles, cat.total)"
+                    ></span>
+                    <span
+                      class="parc-progress-seg parc-progress-seg--warn"
+                      [style.width.%]="stockPercent(cat.affectees, cat.total)"
+                    ></span>
+                    <span
+                      class="parc-progress-seg parc-progress-seg--muted"
+                      [style.width.%]="stockPercent(cat.maintenance, cat.total)"
+                    ></span>
+                  </div>
+
+                  <div class="parc-legend" aria-hidden="true">
+                    <span>{{ cat.disponibles }} dispo</span>
+                    <span>{{ cat.affectees }} affectees</span>
+                    <span>{{ cat.maintenance }} maintenance</span>
+                  </div>
+
+                  @if (cat.modeles.length > 0) {
+                    <ul class="parc-modele-list">
+                      @for (m of topModeles(cat.modeles); track m.nom) {
+                        <li class="parc-modele-item">
+                          <div class="parc-modele-top">
+                            <strong>{{ m.nom }}</strong>
+                            <span class="parc-modele-ratio">{{ m.disponibles }}/{{ m.total }}</span>
+                          </div>
+                          <div class="parc-modele-bar" role="presentation">
+                            <span
+                              class="parc-modele-fill"
+                              [style.width.%]="stockPercent(m.disponibles, m.total)"
+                            ></span>
+                          </div>
+                        </li>
+                      }
+                    </ul>
+                    @if (extraModelesCount(cat.modeles) > 0) {
+                      <p class="parc-more-modeles">+ {{ extraModelesCount(cat.modeles) }} autre(s) modele(s)</p>
+                    }
+                  }
+                </article>
+              }
+            </div>
+          </section>
+        }
+
+        <section class="dash-section">
+          <h2 class="dash-section-title">Analyses</h2>
+          <div class="charts-grid">
+            <article class="chart-card">
+              <div class="chart-head">
+                <h3>Repartition par statut</h3>
+                <p class="chart-desc">Parc informatique uniquement</p>
+              </div>
+              @if (statutChart) {
+                <apx-chart
+                  [series]="statutChart.series"
+                  [chart]="statutChart.chart"
+                  [labels]="statutChart.labels"
+                  [colors]="statutChart.colors"
+                  [legend]="statutChart.legend"
+                  [plotOptions]="statutChart.plotOptions"
+                  [dataLabels]="statutChart.dataLabels"
+                ></apx-chart>
+              }
+            </article>
+            <article class="chart-card">
+              <div class="chart-head">
+                <h3>Par categorie</h3>
+                <p class="chart-desc">Volume par famille IT</p>
+              </div>
+              @if (categorieChart) {
+                <apx-chart
+                  [series]="categorieChart.series"
+                  [chart]="categorieChart.chart"
+                  [xaxis]="categorieChart.xaxis"
+                  [colors]="categorieChart.colors"
+                  [plotOptions]="categorieChart.plotOptions"
+                  [dataLabels]="categorieChart.dataLabels"
+                ></apx-chart>
+              }
+            </article>
+            <article class="chart-card chart-card-full">
+              <div class="chart-head">
+                <h3>Evolution maintenances</h3>
+                <p class="chart-desc">6 derniers mois</p>
+              </div>
+              @if (evolutionChart) {
+                <apx-chart
+                  [series]="evolutionChart.series"
+                  [chart]="evolutionChart.chart"
+                  [xaxis]="evolutionChart.xaxis"
+                  [stroke]="evolutionChart.stroke"
+                  [colors]="evolutionChart.colors"
+                  [dataLabels]="evolutionChart.dataLabels"
+                  [markers]="evolutionChart.markers"
+                ></apx-chart>
+              }
+            </article>
+          </div>
+        </section>
+
+        <section class="dash-section">
+          <h2 class="dash-section-title">Activite recente</h2>
+          <section class="table-card dash-filters">
+            <div class="table-filters">
+              <div class="search">
+                <input
+                  type="text"
+                  [formControl]="searchControl"
+                  placeholder="Rechercher (nom, email, equipement, affectation...)"
+                />
+              </div>
+              <select class="filter-select" [formControl]="roleFilterControl" aria-label="Filtre role utilisateurs">
+                <option value="ALL">Tous les roles</option>
+                <option value="ADMIN">ADMIN</option>
+                <option value="TECHNICIEN">TECHNICIEN</option>
+                <option value="UTILISATEUR">UTILISATEUR</option>
+              </select>
+              <select class="filter-select" [formControl]="equipementStatutFilterControl" aria-label="Filtre statut equipements">
+                <option value="ALL">Tous statuts equipement</option>
+                <option value="ACTIF">ACTIF</option>
+                <option value="EN_MAINTENANCE">EN_MAINTENANCE</option>
+                <option value="HORS_SERVICE">HORS_SERVICE</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="dash-grid">
+            <article class="table-card">
+              <div class="table-head">
+                <h2>Utilisateurs</h2>
+                <div class="table-actions">
+                  <button type="button" class="icon-btn" (click)="goUsers()" data-tooltip="Ouvrir la gestion" aria-label="Ouvrir utilisateurs">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                  </button>
+                </div>
+              </div>
+              @if (usersPreview.length === 0) {
+                <p class="empty">Aucun utilisateur pour ce filtre.</p>
+              } @else {
+                <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Nom</th>
+                      <th>Email</th>
+                      <th>Role</th>
+                      <th>Statut</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (u of usersPreview; track trackUser($index, u)) {
+                      <tr>
+                        <td>{{ userLabel(u) }}</td>
+                        <td>{{ u.email || '—' }}</td>
+                        <td><span [class]="roleBadgeClass(u.role)">{{ u.role || '—' }}</span></td>
+                        <td>{{ u.actif ? 'Actif' : 'Archive' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+                </div>
+                @if (filteredUsers.length > usersPreview.length) {
+                  <p class="dash-more">+ {{ filteredUsers.length - usersPreview.length }} autre(s)</p>
+                }
+              }
+            </article>
+
+            <article class="table-card">
+              <div class="table-head">
+                <h2>Equipements</h2>
+                <div class="table-actions">
+                  <button type="button" class="icon-btn" (click)="goEquipementsGestion()" data-tooltip="Ouvrir la gestion" aria-label="Ouvrir equipements">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                  </button>
+                </div>
+              </div>
+              @if (equipementsPreview.length === 0) {
+                <p class="empty">Aucun equipement pour ce filtre.</p>
+              } @else {
+                <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Nom</th>
+                      <th>Statut</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (e of equipementsPreview; track trackEq($index, e)) {
+                      <tr>
+                        <td>{{ e.nom || '—' }}</td>
+                        <td><span [class]="equipementStatutClass(e.statut)">{{ e.statut || '—' }}</span></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+                </div>
+                @if (filteredEquipements.length > equipementsPreview.length) {
+                  <p class="dash-more">+ {{ filteredEquipements.length - equipementsPreview.length }} autre(s)</p>
+                }
+              }
+            </article>
+
+            <article class="table-card dash-span-full">
+              <div class="table-head">
+                <h2>Affectations en cours</h2>
+                <div class="table-actions">
+                  <button type="button" class="icon-btn" (click)="goAffectations()" data-tooltip="Ouvrir la gestion" aria-label="Ouvrir affectations">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                  </button>
+                </div>
+              </div>
+              @if (affectationsPreview.length === 0) {
+                <p class="empty">Aucune affectation pour ce filtre.</p>
+              } @else {
+                <div class="table-scroll table-scroll--wide">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Utilisateur</th>
+                      <th>Equipement</th>
+                      <th>Statut</th>
+                      <th>Debut</th>
+                      <th>Fin</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (a of affectationsPreview; track trackAff($index, a)) {
+                      <tr>
+                        <td>{{ resolveUserName(a.utilisateurId) }}</td>
+                        <td>{{ resolveEquipementName(a.equipementId) }}</td>
+                        <td><span [class]="affectationStatutClass(a.statut)">{{ a.statut || 'EN_COURS' }}</span></td>
+                        <td>{{ a.dateDebut || '—' }}</td>
+                        <td>{{ a.dateFin || '—' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+                </div>
+                @if (filteredAffectations.length > affectationsPreview.length) {
+                  <p class="dash-more">+ {{ filteredAffectations.length - affectationsPreview.length }} autre(s)</p>
+                }
+              }
+            </article>
+          </section>
+        </section>
+      }
+</app-page>

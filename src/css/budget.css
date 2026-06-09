@@ -1,0 +1,157 @@
+/**
+ * Pastilles / badges colores reutilisables (statuts, roles, KPI).
+ * Utiliser avec statut-pill + classe de couleur (st-*, dash-pill-*, role-*, badge-*).
+ */
+
+.budget-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: #e9eef8;
+  overflow: hidden;
+}
+
+.budget-progress-bar {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--bleu-action), #56b6c6);
+  transition: width 0.25s ease;
+}
+
+/* Base pastille */
+.statut-pill,
+.dash-pill,
+.badge,
+.role-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.role-badge {
+  padding: 5px 10px;
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+}
+
+.badge {
+  padding: 4px 8px;
+  font-size: 0.8rem;
+}
+
+.statut-pill.sm {
+  font-size: 0.7rem;
+  padding: 0.1rem 0.45rem;
+}
+
+/* Equipement */
+.st-eq-actif,
+.dash-pill-ok,
+.badge-ok {
+  background: #e9fbf1;
+  color: #1b7a43;
+}
+
+.st-eq-maintenance,
+.dash-pill-warn,
+.badge-warn {
+  background: #fff5e8;
+  color: #8a4a00;
+}
+
+.st-eq-hors,
+.dash-pill-bad {
+  background: #fce8e8;
+  color: #b42318;
+}
+
+.st-eq-default,
+.dash-pill-muted,
+.badge-muted {
+  background: #f0f2f6;
+  color: #5a6b85;
+}
+
+.badge-ok {
+  border: 1px solid #bfead0;
+}
+
+.badge-warn {
+  border: 1px solid #ffd9ae;
+}
+
+/* Roles utilisateur */
+.role-admin {
+  background: #eef1ff;
+  color: #2b3fa5;
+  border: 1px solid #cfd8ff;
+}
+
+.role-user {
+  background: #ecf7fb;
+  color: #1e5f75;
+  border: 1px solid #bfe7f0;
+}
+
+.role-technicien {
+  background: #f0ecff;
+  color: #5b2f9e;
+  border: 1px solid #d9cbff;
+}
+
+/* Affectations */
+.st-af-encours {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+.st-af-terminee {
+  background: #eceff1;
+  color: #455a64;
+}
+
+.st-af-default {
+  background: #f5f5f5;
+  color: #616161;
+}
+
+/* Maintenances */
+.st-signalee {
+  background: #fff3e0;
+  color: #e65100;
+}
+
+.st-encours {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+.st-terminee {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.st-annulee {
+  background: #fce4ec;
+  color: #c2185b;
+}
+
+.st-default {
+  background: #f5f5f5;
+  color: #333;
+}
+
+/* Points timeline (couleur pleine) */
+.timeline-dot.st-signalee {
+  background: #e65100;
+}
+
+.timeline-dot.st-encours {
+  background: #1565c0;
+}
+
+.timeline-dot.st-terminee {
+  background: #2e7d32;
+}

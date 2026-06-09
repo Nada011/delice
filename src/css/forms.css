@@ -1,0 +1,106 @@
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  text-align: left;
+}
+
+.auth-form label {
+  color: #283b5f;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+}
+
+.auth-form input {
+  border: 1px solid #cdd7e8;
+  border-radius: var(--radius);
+  padding: 0.78rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+  background: #fbfcff;
+}
+
+.auth-form input:focus {
+  outline: none;
+  border-color: #97abd0;
+  box-shadow: 0 0 0 3px rgba(72, 115, 192, 0.16);
+}
+
+.field-error {
+  color: #cc2e2e;
+  font-size: 0.75rem;
+  margin-bottom: 0.4rem;
+}
+
+.field-hint {
+  color: #6b7f9f;
+  font-size: 0.75rem;
+  margin: -0.15rem 0 0.35rem;
+}
+
+.input-readonly {
+  background: #eef2f8 !important;
+  color: #4a607f;
+  cursor: not-allowed;
+  border-color: #d5deec !important;
+}
+
+/* Evite l'icone native du navigateur (double controle avec notre bouton). */
+input[type='password']::-ms-reveal,
+input[type='password']::-ms-clear {
+  display: none;
+}
+
+input[type='password']::-webkit-credentials-auto-fill-button {
+  visibility: hidden;
+  pointer-events: none;
+  display: none !important;
+}
+
+.password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrap input {
+  margin-bottom: 0.25rem;
+  flex: 1;
+  width: 100%;
+  padding-right: 2.75rem;
+}
+
+.toggle-password-icon {
+  position: absolute;
+  right: 0.55rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  border: none;
+  background: transparent;
+  color: #4d6287;
+  padding: 0.2rem;
+  margin: 0;
+  border-radius: var(--radius);
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.toggle-password-icon:hover:not(:disabled) {
+  background: #e9eef8;
+  color: #2a3f6e;
+}
+
+.toggle-password-icon:active:not(:disabled) {
+  transform: translateY(-50%) scale(0.97);
+}
+
+.toggle-password-icon i {
+  font-size: 1.15rem;
+  line-height: 1;
+}

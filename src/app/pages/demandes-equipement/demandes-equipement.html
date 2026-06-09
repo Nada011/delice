@@ -1,0 +1,106 @@
+<app-page title="Demandes d'equipement">
+  <section class="table-card">
+    <div class="table-head">
+      <div class="table-filters">
+        <div class="search">
+          <input type="text" [formControl]="searchControl" placeholder="Chercher (matricule, equipement...)" />
+        </div>
+      </div>
+      <div class="table-actions">
+        <button type="button" class="icon-btn" (click)="loadDemandes()" data-tooltip="Actualiser" aria-label="Actualiser">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+      </div>
+    </div>
+
+    <p class="list-loading" *ngIf="isLoading">Chargement des demandes en attente...</p>
+    <p class="empty" *ngIf="!isLoading && demandes.length === 0">Aucune demande en attente.</p>
+    <p class="empty" *ngIf="!isLoading && demandes.length > 0 && filteredDemandes.length === 0">Aucun resultat.</p>
+
+    <div class="table-scroll table-scroll--wide" *ngIf="!isLoading && filteredDemandes.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Matricule</th>
+            <th>Demandeur</th>
+            <th>Equipement</th>
+            <th>Message</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let d of filteredDemandes; trackBy: trackById">
+            <td>{{ d.id }}</td>
+            <td><strong>{{ d.demandeurMatricule || '—' }}</strong></td>
+            <td>{{ d.demandeurNom || '—' }}</td>
+            <td>{{ d.equipementNom || '—' }}</td>
+            <td>{{ d.message || '—' }}</td>
+            <td>{{ d.dateDemande || '—' }}</td>
+            <td class="row-actions">
+              <button
+                type="button"
+                class="icon-btn icon-btn--success"
+                (click)="openApprouver(d)"
+                data-tooltip="Approuver"
+                aria-label="Approuver"
+              >
+                <i class="bi bi-check-lg"></i>
+              </button>
+              <button
+                type="button"
+                class="icon-btn icon-btn--danger"
+                (click)="openRefuser(d)"
+                data-tooltip="Refuser"
+                aria-label="Refuser"
+              >
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</app-page>
+
+<section class="modal-backdrop" *ngIf="showTraiterModal">
+  <article class="modal-card modal-wide" role="dialog" aria-modal="true" aria-label="Traiter demande">
+    <div class="modal-card-head">
+      <h3>{{ traiterAction === 'approuver' ? 'Approuver la demande' : 'Refuser la demande' }}</h3>
+      <button type="button" class="icon-close" (click)="closeTraiterModal()" aria-label="Fermer">×</button>
+    </div>
+    <div class="modal-form">
+      <p *ngIf="selectedDemande">
+        <strong>{{ selectedDemande.demandeurMatricule }}</strong> — {{ selectedDemande.demandeurNom }}<br />
+        Equipement : <strong>{{ selectedDemande.equipementNom }}</strong>
+      </p>
+      <div class="field field--full">
+        <label for="commentaireAdmin">Commentaire admin (optionnel)</label>
+        <textarea id="commentaireAdmin" rows="3" [formControl]="commentaireControl"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="secondary" (click)="closeTraiterModal()" [disabled]="isSaving">Annuler</button>
+        <button
+          type="button"
+          [class.danger]="traiterAction === 'refuser'"
+          (click)="confirmTraiter()"
+          [disabled]="isSaving"
+        >
+          {{ isSaving ? '...' : traiterAction === 'approuver' ? 'Approuver' : 'Refuser' }}
+        </button>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="modal-backdrop" *ngIf="modalMessage">
+  <article class="modal-card" role="dialog" aria-modal="true" aria-label="Notification">
+    <div class="modal-card-head">
+      <h3>{{ modalTitle }}</h3>
+      <button type="button" class="icon-close" (click)="closeInfoModal()" aria-label="Fermer">×</button>
+    </div>
+    <p>{{ modalMessage }}</p>
+  </article>
+</section>

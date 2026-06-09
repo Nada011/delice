@@ -1,0 +1,165 @@
+:root {
+  --sidebar-width: 268px;
+}
+
+.shell {
+  display: block;
+  min-height: 100vh;
+  max-width: none;
+  margin: 0;
+}
+
+.content {
+  margin-left: var(--sidebar-width);
+  min-width: 0;
+  padding: 1.25rem 1.5rem 2rem;
+}
+
+.table-card {
+  margin-top: 12px;
+  background: #fff;
+  border: 1px solid #d9e3f2;
+  border-radius: var(--radius);
+  padding: 12px;
+}
+
+.table-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.table-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: #0f1f3d;
+}
+
+.table-filters {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.search input,
+.auth-form input,
+.auth-form select {
+  border: 1px solid #cdd7e8;
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  background: #fbfcff;
+}
+
+.table-actions,
+.row-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  border: none;
+  background: transparent;
+  color: #234069;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+.icon-btn i {
+  font-size: 1.05rem;
+  line-height: 1;
+  display: block;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: #eaf1ff;
+  color: #1d3d98;
+  border-radius: 10px;
+}
+
+.icon-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%) translateY(3px);
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #132756;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.16s ease;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.icon-btn:hover::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+table {
+  margin-top: 10px;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #eef2f8;
+  text-align: left;
+}
+
+th {
+  font-size: 0.82rem;
+  color: #6b7f9f;
+  background: #f7f9fd;
+}
+
+td {
+  font-size: 0.92rem;
+  color: #223a5f;
+}
+
+.empty {
+  margin-top: 10px;
+  color: #6b7f9f;
+}
+
+.list-loading {
+  margin: 0.75rem 0;
+  color: #234069;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --sidebar-width: 232px;
+  }
+
+  .content {
+    padding: 1rem 0.85rem 1.5rem;
+  }
+}
+
+@media (max-width: 520px) {
+  :root {
+    --sidebar-width: 212px;
+  }
+}

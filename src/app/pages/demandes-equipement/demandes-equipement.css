@@ -1,0 +1,7 @@
+.icon-btn--success:hover {
+  color: var(--success, #198754);
+}
+
+.icon-btn--danger:hover {
+  color: var(--danger, #dc3545);
+}

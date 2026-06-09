@@ -1,0 +1,174 @@
+<main class="page auth-page">
+  <section class="auth-card">
+    <img src="/assets/delice_logo.jpg" alt="Logo Delice" class="logo" />
+
+    <h1 class="auth-title">Connexion</h1>
+    <p class="subtitle">
+      Authentifiez-vous pour acceder a la plateforme
+    </p>
+
+    <form
+      class="auth-form"
+      [formGroup]="loginForm"
+      (ngSubmit)="login()"
+      autocomplete="off"
+    >
+      <label for="login">Matricule (8 chiffres) ou email</label>
+
+      <input
+        id="login"
+        type="text"
+        placeholder="Ex. 12345678 ou email@domaine.com"
+        formControlName="matriculeOrEmail"
+        required
+      />
+
+      @if (isFieldInvalid('matriculeOrEmail')) {
+        <small class="field-error">
+          Ce champ est requis.
+        </small>
+      }
+
+      <label for="password">Mot de passe </label>
+
+      <div class="password-wrap">
+        <input
+          id="password"
+          [attr.type]="showPassword ? 'text' : 'password'"
+          placeholder="Entrer votre mot de passe"
+          formControlName="password"
+          required
+        />
+        <button
+          type="button"
+          class="toggle-password-icon"
+          (click)="showPassword = !showPassword"
+          [attr.aria-label]="
+            showPassword
+              ? 'Masquer le mot de passe'
+              : 'Afficher le mot de passe'
+          "
+        >
+          <i
+            class="bi"
+            [class.bi-eye]="!showPassword"
+            [class.bi-eye-slash]="showPassword"
+            aria-hidden="true"
+          ></i>
+        </button>
+      </div>
+
+      @if (isFieldInvalid('password')) {
+        <small class="field-error">
+          Ce champ est requis.
+        </small>
+      }
+
+      <button type="submit" [disabled]="isLoading">
+        {{ isLoading ? 'Connexion...' : 'Se connecter' }}
+      </button>
+
+      <button type="button" class="forgot-link" (click)="requestPasswordReset()">
+        Mot de passe oublie ?
+      </button>
+    </form>
+  </section>
+
+  @if (showForgotModal) {
+    <section class="modal-backdrop">
+      <article
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mot de passe oublie"
+      >
+        <div class="modal-card-head">
+          <h3>Mot de passe oublie</h3>
+          <button type="button" class="icon-close" (click)="closeForgotModal()" aria-label="Fermer">×</button>
+        </div>
+
+        @if (forgotPhase === 'form') {
+          <p>
+            Saisissez votre email pour recevoir le lien de reinitialisation.
+          </p>
+        }
+
+        @if (forgotPhase === 'confirmation') {
+          <p>
+            Si cet email existe, vous allez recevoir un lien de reinitialisation.
+          </p>
+        }
+
+        @if (forgotPhase === 'form') {
+          <form
+            class="auth-form modal-form"
+            [formGroup]="forgotForm"
+            (ngSubmit)="submitForgotPassword()"
+          >
+            <label for="forgot-email">Email *</label>
+
+            <input
+              id="forgot-email"
+              type="email"
+              placeholder="exemple@email.com"
+              formControlName="email"
+            />
+
+            @if (isForgotEmailInvalid()) {
+              <small class="field-error">
+                Email valide requis.
+              </small>
+            }
+
+            <div class="modal-actions">
+              <button
+                type="button"
+                class="secondary"
+                [disabled]="isSubmittingForgot"
+                (click)="closeForgotModal()"
+              >
+                Annuler
+              </button>
+
+              <button
+                type="submit"
+                [disabled]="isSubmittingForgot"
+              >
+                {{ isSubmittingForgot ? 'Envoi...' : 'Envoyer' }}
+              </button>
+            </div>
+          </form>
+        }
+
+        @if (forgotPhase === 'confirmation') {
+          <div class="modal-actions">
+            <button
+              type="button"
+              (click)="closeForgotModal()"
+            >
+              Fermer
+            </button>
+          </div>
+        }
+      </article>
+    </section>
+  }
+
+  @if (modalMessage) {
+    <section class="modal-backdrop">
+      <article
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Notification"
+      >
+        <div class="modal-card-head">
+          <h3>{{ modalTitle }}</h3>
+          <button type="button" class="icon-close" (click)="closeModal()" aria-label="Fermer">×</button>
+        </div>
+
+        <p>{{ modalMessage }}</p>
+      </article>
+    </section>
+  }
+</main>

@@ -1,0 +1,13 @@
+<div class="maint-stepper" [class.maint-stepper--compact]="compact" role="list" aria-label="Suivi des etapes de maintenance">
+  @if (isAnnulee) {
+    <p class="maint-stepper-cancelled">Intervention annulee</p>
+  }
+  <ol class="maint-stepper-track">
+    @for (step of steps; track step.id; let i = $index) {
+      <li [ngClass]="stepClass(i)" role="listitem">
+        <span class="step-badge">{{ i + 1 }}</span>
+        <span class="step-label">{{ compact ? step.shortLabel : step.label }}</span>
+      </li>
+    }
+  </ol>
+</div>

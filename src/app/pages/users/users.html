@@ -1,0 +1,338 @@
+<app-page title="Gestion des utilisateurs">
+      <section class="stats">
+        <article class="stat">
+          <p>Total</p>
+          <strong>{{ totalUsers }}</strong>
+        </article>
+        <article class="stat">
+          <p>Actifs</p>
+          <strong>{{ activeUsers }}</strong>
+        </article>
+        <article class="stat">
+          <p>Admins</p>
+          <strong>{{ adminUsers }}</strong>
+        </article>
+        <article class="stat">
+          <p>Archives</p>
+          <strong>{{ archivedUsers }}</strong>
+        </article>
+      </section>
+
+      <section class="table-card">
+        <div class="table-head">
+        
+          <div class="table-filters">
+            <div class="search">
+              <input
+                type="text"
+                [formControl]="searchControl"
+                placeholder="Chercher (nom, matricule, departement, poste...)"
+              />
+            </div>
+            <select class="filter-select" [formControl]="roleFilterControl" aria-label="Filtre role">
+              <option value="ALL">Tous les roles</option>
+              <option value="ADMIN">ADMIN</option>
+              <option value="TECHNICIEN">TECHNICIEN</option>
+              <option value="UTILISATEUR">UTILISATEUR</option>
+            </select>
+            <select class="filter-select" [formControl]="statusFilterControl" aria-label="Filtre statut">
+              <option value="ALL">Tous statuts</option>
+              <option value="ACTIVE">Actifs</option>
+              <option value="ARCHIVED">Archives</option>
+            </select>
+          </div>
+          <div class="table-actions">
+            <button
+              type="button"
+              class="icon-btn"
+              (click)="openCreate()"
+              data-tooltip="Ajouter"
+              aria-label="Ajouter"
+            >
+              <i class="bi bi-plus-lg"></i>
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
+              (click)="loadUsers()"
+              data-tooltip="Actualiser"
+              aria-label="Actualiser"
+            >
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </div>
+        </div>
+
+        <p class="list-loading" *ngIf="isLoadingList">Chargement des utilisateurs...</p>
+        <p class="empty" *ngIf="!isLoadingList && filteredUsers.length === 0">Aucun resultat.</p>
+
+        <div class="table-scroll table-scroll--wide" *ngIf="!isLoadingList && filteredUsers.length > 0">
+        <table>
+        <thead>
+            <tr>
+              <th>Matricule</th>
+              <th>Nom</th>
+              <th>Departement</th>
+              <th>Poste</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Statut</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let u of filteredUsers; trackBy: trackByUserId">
+              <td>{{ u.matricule || '—' }}</td>
+              <td>{{ displayName(u) }}</td>
+              <td>{{ u.departement || '—' }}</td>
+              <td>{{ u.poste || '—' }}</td>
+              <td>{{ u.email }}</td>
+              <td><span [class]="roleBadgeClass(u.role)">{{ u.role }}</span></td>
+              <td>
+                <span [class]="userActiveBadgeClass(u.actif)">{{ u.actif ? 'Actif' : 'Archive' }}</span>
+              </td>
+              <td class="row-actions">
+                <button
+    type="button"
+    class="icon-btn"
+    (click)="openDetail(u)"
+    data-tooltip="Voir details"
+    aria-label="Voir details"
+  >
+    <i class="bi bi-eye"></i>
+  </button>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  (click)="editUser(u)"
+                  data-tooltip="Modifier"
+                  aria-label="Modifier"
+                >
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  (click)="requestArchiveChange(u)"
+                  [disabled]="isSaving"
+                  [attr.data-tooltip]="u.actif ? 'Archiver' : 'Desarchiver'"
+                  [attr.aria-label]="u.actif ? 'Archiver' : 'Desarchiver'"
+                >
+                  <i class="bi" [class.bi-archive]="u.actif" [class.bi-arrow-counterclockwise]="!u.actif"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+</app-page>
+
+<section
+  class="modal-backdrop modal-backdrop--dismissible"
+  *ngIf="showUserModal"
+  (click)="onUserModalBackdropClick($event)"
+>
+  <article class="modal-card modal-wide" role="dialog" aria-modal="true" aria-label="Utilisateur" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-head-content">
+        <div class="modal-head-icon avatar-initials" aria-hidden="true">{{ modalInitials() }}</div>
+        <div>
+          <h3>{{ modalMode === 'edit' ? 'Modifier utilisateur' : 'Ajouter utilisateur' }}</h3>
+        </div>
+      </div>
+      <button type="button" class="icon-close" (click)="closeUserModal()" aria-label="Fermer">×</button>
+    </div>
+
+    <p class="list-loading" *ngIf="isLoadingUserForm">Chargement du profil...</p>
+
+    <form class="auth-form modal-form" [formGroup]="userForm" (ngSubmit)="saveUser()">
+      <div class="form-grid">
+        <div class="field field--full">
+          <label for="mat">Matricule *</label>
+          <input
+            id="mat"
+            type="text"
+            formControlName="matricule"
+            placeholder="12345678"
+            inputmode="numeric"
+            maxlength="8"
+            autocomplete="off"
+          />
+          <small class="field-hint" *ngIf="isEditMode">Non modifiable apres creation</small>
+          <small class="field-hint" *ngIf="!isEditMode">Exactement 8 chiffres</small>
+          <small class="field-error" *ngIf="isInvalid('matricule')">8 chiffres requis</small>
+        </div>
+        <div class="form-row-pair">
+          <div class="field">
+            <label for="pre">Prenom</label>
+            <input id="pre" type="text" formControlName="prenom" placeholder="Prenom..." />
+          </div>
+          <div class="field">
+            <label for="nom">Nom</label>
+            <input id="nom" type="text" formControlName="nom" placeholder="Nom..." />
+          </div>
+        </div>
+        <div class="field field--full">
+          <label for="ddn">Date de naissance</label>
+          <input id="ddn" type="date" formControlName="dateNaissance" />
+        </div>
+        <div class="field field--full">
+          <label for="dep">Departement</label>
+          <select id="dep" formControlName="departement">
+            <option value="">Choisir un departement</option>
+            <option *ngFor="let d of departementOptions" [value]="d">{{ d }}</option>
+          </select>
+        </div>
+        <div class="field field--full">
+          <label for="poste">Poste</label>
+          <select id="poste" formControlName="poste">
+            <option value="">Choisir un poste</option>
+            <option *ngFor="let p of availablePostes" [value]="p">{{ p }}</option>
+          </select>
+        </div>
+        <div class="field field--full">
+          <label for="e">Email *</label>
+          <input id="e" type="email" formControlName="email" placeholder="ex: user@delice.tn" />
+          <small class="field-hint" *ngIf="isEditMode">Non modifiable apres creation</small>
+          <small class="field-error" *ngIf="isInvalid('email')">Email valide requis</small>
+        </div>
+        <div class="field field--full">
+          <label for="r">Role *</label>
+          <select id="r" formControlName="role">
+            <option value="ADMIN">ADMIN</option>
+            <option value="TECHNICIEN">TECHNICIEN</option>
+            <option value="UTILISATEUR">UTILISATEUR</option>
+          </select>
+          <small class="field-error" *ngIf="isInvalid('role')">Requis</small>
+        </div>
+        <div class="field field--full" *ngIf="modalMode !== 'edit'">
+          <label for="pwd">Mot de passe *</label>
+          <input id="pwd" type="password" formControlName="motDePasse" placeholder="Minimum 8 caracteres" />
+          <small class="field-error" *ngIf="isInvalid('motDePasse')">Requis</small>
+        </div>
+        <div class="field field--full" *ngIf="modalMode !== 'edit'">
+          <label for="pwd2">Confirmer mot de passe *</label>
+          <input id="pwd2" type="password" formControlName="confirmationMotDePasse" placeholder="Retapez le mot de passe" />
+          <small class="field-error" *ngIf="isInvalid('confirmationMotDePasse')">Requis</small>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary" (click)="closeUserModal()">Annuler</button>
+        <button type="submit" [disabled]="isSaving || isLoadingUserForm">
+          {{ isSaving ? 'Enregistrement...' : 'Enregistrer' }}
+        </button>
+      </div>
+    </form>
+  </article>
+</section>
+
+<section class="modal-backdrop" *ngIf="showArchiveConfirm">
+  <article class="modal-card" role="dialog" aria-modal="true" aria-label="Confirmation">
+    <div class="modal-card-head">
+      <h3>{{ archiveConfirmTitle() }}</h3>
+      <button type="button" class="icon-close" (click)="cancelArchiveConfirm()" aria-label="Fermer">×</button>
+    </div>
+    <p>{{ archiveConfirmMessage() }}</p>
+    <div class="modal-actions">
+      <button type="button" class="secondary" (click)="cancelArchiveConfirm()" [disabled]="isSaving">
+        Annuler
+      </button>
+      <button type="button" class="danger" (click)="confirmArchiveChange()" [disabled]="isSaving">
+        {{ isSaving ? '...' : 'Valider' }}
+      </button>
+    </div>
+  </article>
+</section>
+
+<section class="modal-backdrop" *ngIf="modalMessage">
+  <article class="modal-card" role="dialog" aria-modal="true" aria-label="Erreur">
+    <div class="modal-card-head">
+      <h3>{{ modalTitle }}</h3>
+      <button type="button" class="icon-close" (click)="closeInfoModal()" aria-label="Fermer">×</button>
+    </div>
+    <p>{{ modalMessage }}</p>
+  </article>
+</section>
+<section
+  class="modal-backdrop modal-backdrop--dismissible"
+  *ngIf="showDetailModal"
+  (click)="onDetailBackdropClick($event)"
+>
+  <article
+    class="modal-card modal-detail modal-wide"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Details utilisateur"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="detail-modal-head">
+      <div class="detail-modal-head-user">
+        <div>
+          <p class="detail-modal-kicker">Fiche utilisateur</p>
+        </div>
+      </div>
+      <div class="detail-modal-head-actions">
+        <button type="button" class="icon-close" (click)="closeDetailModal()" aria-label="Fermer">×</button>
+      </div>
+    </header>
+
+    <div class="detail-modal-body" *ngIf="detailUser">
+      <section class="detail-report" aria-labelledby="user-report-heading">
+        <h4 id="user-report-heading" class="detail-report-title">Informations du compte</h4>
+        <dl class="detail-report-grid">
+          <div class="detail-report-row">
+            <dt>Id interne</dt>
+            <dd>{{ detailUser.id ?? '—' }}</dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Matricule</dt>
+            <dd>{{ detailUser.matricule || '—' }}</dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Prenom</dt>
+            <dd>{{ detailUser.prenom || '—' }}</dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Nom</dt>
+            <dd>{{ detailUser.nom || '—' }}</dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Date de naissance</dt>
+            <dd>{{ detailUser.dateNaissance || '—' }}</dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Email</dt>
+            <dd>{{ detailUser.email || '—' }}</dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Departement</dt>
+            <dd>{{ detailUser.departement || '—' }}</dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Poste</dt>
+            <dd>{{ detailUser.poste || '—' }}</dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Role</dt>
+            <dd><span [class]="roleBadgeClass(detailUser.role)">{{ detailUser.role || '—' }}</span></dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Statut</dt>
+            <dd>
+              <span [class]="userActiveBadgeClass(detailUser.actif)">
+                {{ detailUser.actif ? 'Actif' : 'Archive' }}
+              </span>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary" (click)="closeDetailModal()">Fermer</button>
+       
+      </div>
+    </div>
+  </article>
+</section>

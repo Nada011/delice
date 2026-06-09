@@ -1,0 +1,220 @@
+<app-page [title]="pageTitle">
+      @if (isGestion) {
+        <section class="table-card">
+          <div class="table-head">
+           
+            <div class="table-filters">
+              <div class="search">
+                <input type="text" [formControl]="searchControl" placeholder="Chercher une affectation en cours..." />
+              </div>
+            </div>
+            <div class="table-actions">
+              <button type="button" class="icon-btn" (click)="openCreate()" data-tooltip="Ajouter" aria-label="Ajouter">
+                <i class="bi bi-plus-lg"></i>
+              </button>
+              <button
+                type="button"
+                class="icon-btn"
+                (click)="refreshCurrentSection()"
+                data-tooltip="Actualiser"
+                aria-label="Actualiser"
+              >
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+            </div>
+          </div>
+
+
+          <p class="list-loading" *ngIf="isLoadingList">Chargement des affectations en cours...</p>
+          <p class="empty" *ngIf="!isLoadingList && filteredAffectations.length === 0">Aucune affectation.</p>
+
+          <div class="table-scroll table-scroll--wide" *ngIf="!isLoadingList && filteredAffectations.length > 0">
+           <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Matricule</th>
+                <th>Nom</th>
+                <th>Equipement</th>
+                <th>Statut</th>
+                <th>Date debut</th>
+                <th>Date fin</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let a of filteredAffectations; trackBy: trackByAffectationId">
+                <td>{{ a.id }}</td>
+                <td><strong>{{ userMatricule(a.utilisateurId) }}</strong></td>
+                <td>{{ userName(a.utilisateurId) }}</td>
+                <td>{{ equipementName(a.equipementId) }}</td>
+                <td>
+                  <span [class]="statutClass(a.statut)">{{ a.statut || 'EN_COURS' }}</span>
+                </td>
+                <td>{{ a.dateDebut }}</td>
+                <td>{{ a.dateFin || '—' }}</td>
+                <td class="row-actions">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    (click)="editAffectation(a)"
+                    data-tooltip="Modifier"
+                    aria-label="Modifier"
+                  >
+                    <i class="bi bi-pencil-square"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    (click)="requestDelete(a)"
+                    data-tooltip="Supprimer"
+                    aria-label="Supprimer"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+        </section>
+      }
+
+      @if (isHistorique) {
+        <section class="table-card">
+          <div class="table-head">
+            <div class="table-filters">
+              <div class="search">
+                <input type="text" [formControl]="searchControl" placeholder="Chercher dans l'historique..." />
+              </div>
+            </div>
+            <div class="table-actions">
+              <button
+                type="button"
+                class="icon-btn"
+                (click)="refreshCurrentSection()"
+                data-tooltip="Actualiser"
+                aria-label="Actualiser"
+              >
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+            </div>
+          </div>
+
+          <p class="list-loading" *ngIf="isLoadingHistory">Chargement de l'historique...</p>
+          <p class="empty" *ngIf="!isLoadingHistory && filteredHistorique.length === 0">Aucune entree.</p>
+
+          <div class="table-scroll table-scroll--wide" *ngIf="!isLoadingHistory && filteredHistorique.length > 0">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Matricule</th>
+                <th>Nom</th>
+                <th>Equipement</th>
+                <th>Statut</th>
+                <th>Date debut</th>
+                <th>Date fin</th>
+                <th>Archive</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let a of filteredHistorique; trackBy: trackByAffectationId">
+                <td>{{ a.id }}</td>
+                <td><strong>{{ userMatricule(a.utilisateurId) }}</strong></td>
+                <td>{{ userName(a.utilisateurId) }}</td>
+                <td>{{ equipementName(a.equipementId) }}</td>
+                <td>
+                  <span [class]="statutClass(a.statut)">{{ a.statut || 'EN_COURS' }}</span>
+                </td>
+                <td>{{ a.dateDebut }}</td>
+                <td>{{ a.dateFin || '—' }}</td>
+                <td>
+                  <span [class]="archivedClass(a.archived)">{{ a.archived ? 'Oui' : 'Non' }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+        </section>
+      }
+</app-page>
+
+<section class="modal-backdrop" *ngIf="showModal">
+  <article class="modal-card modal-wide" role="dialog" aria-modal="true" aria-label="Affectation">
+    <div class="modal-card-head">
+      <h3>{{ editingId ? 'Modifier affectation' : 'Ajouter affectation' }}</h3>
+      <button type="button" class="icon-close" (click)="closeModal()" aria-label="Fermer">×</button>
+    </div>
+    <form class="auth-form modal-form" [formGroup]="affectationForm" (ngSubmit)="saveAffectation()">
+      <div class="form-grid">
+        <div class="field field--full">
+          <label for="u">Matricule *</label>
+          <select id="u" formControlName="utilisateurId">
+            <option [ngValue]="null">Selectionner</option>
+            <option *ngFor="let u of utilisateursPourSelect" [ngValue]="u.id">
+              {{ u.matricule || '—' }} — {{ userName(u.id) }}{{ u.actif === false ? ' (archive)' : '' }}
+            </option>
+          </select>
+          <small class="field-error" *ngIf="isInvalid('utilisateurId')">Requis</small>
+        </div>
+        <div class="field field--full">
+          <label for="e">Equipement *</label>
+          <select id="e" formControlName="equipementId">
+            <option [ngValue]="null">Selectionner</option>
+            <option *ngFor="let e of equipementsPourSelect" [ngValue]="e.id">{{ equipementOptionLabel(e) }}</option>
+          </select>
+          <small class="field-error" *ngIf="isInvalid('equipementId')">Requis</small>
+        </div>
+        <div class="field field--full">
+          <label for="dd">Date de debut</label>
+          <input
+            id="dd"
+            type="date"
+            class="input-readonly"
+            [value]="dateDebutAffichage"
+            readonly
+            tabindex="-1"
+            aria-readonly="true"
+          />
+        </div>
+        <div class="field field--full">
+          <label for="df">Date fin (optionnelle)</label>
+          <input id="df" type="date" formControlName="dateFin" />
+          <small class="field-error" *ngIf="dateFinBeforeDebut()">La date de fin doit etre posterieure ou egale a la date de debut.</small>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary" (click)="closeModal()">Annuler</button>
+        <button type="submit" [disabled]="isSaving">{{ isSaving ? 'Enregistrement...' : 'Enregistrer' }}</button>
+      </div>
+    </form>
+  </article>
+</section>
+
+<section class="modal-backdrop" *ngIf="showDeleteConfirm">
+  <article class="modal-card" role="dialog" aria-modal="true" aria-label="Supprimer">
+    <div class="modal-card-head">
+      <h3>Confirmer la suppression</h3>
+      <button type="button" class="icon-close" (click)="cancelDelete()" aria-label="Fermer">×</button>
+    </div>
+    <p>{{ deleteConfirmMessage() }}</p>
+    <div class="modal-actions">
+      <button type="button" class="secondary" (click)="cancelDelete()" [disabled]="isSaving">Annuler</button>
+      <button type="button" class="danger" (click)="confirmDelete()" [disabled]="isSaving">
+        {{ isSaving ? '...' : 'Valider' }}
+      </button>
+    </div>
+  </article>
+</section>
+
+<section class="modal-backdrop" *ngIf="modalMessage">
+  <article class="modal-card" role="dialog" aria-modal="true" aria-label="Erreur">
+    <div class="modal-card-head">
+      <h3>{{ modalTitle }}</h3>
+      <button type="button" class="icon-close" (click)="closeInfoModal()" aria-label="Fermer">×</button>
+    </div>
+    <p>{{ modalMessage }}</p>
+  </article>
+</section>

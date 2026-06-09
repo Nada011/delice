@@ -1,0 +1,700 @@
+.role-badge-inline {
+  margin: 8px 0;
+  color: #234069;
+  font-size: 0.9rem;
+}
+
+.dash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+/* ============================================
+   En-tete dashboard admin
+   ============================================ */
+.dash-hero {
+  margin-bottom: 1.1rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: 16px;
+  background: linear-gradient(125deg, #0f1f3d 0%, #1a3a6e 48%, #2946d3 100%);
+  color: #fff;
+  box-shadow: 0 12px 32px rgba(15, 31, 61, 0.18);
+}
+
+.dash-hero-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.dash-hero-title {
+  margin: 6px 0 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.dash-hero-sub {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.dash-section {
+  margin-bottom: 1.25rem;
+}
+
+.dash-section-title {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0f1f3d;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* ============================================
+   KPIs (stats)
+   ============================================ */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.stats--modern {
+  gap: 12px;
+  margin-bottom: 1.1rem;
+}
+
+.stat {
+  background: #fff;
+  border: 1px solid #d9e3f2;
+  border-radius: var(--radius);
+  padding: 0.75rem;
+}
+
+.stats--modern .stat {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 1rem 1.05rem;
+  border-radius: 14px;
+  border: 1px solid #e2e9f5;
+  box-shadow: 0 6px 18px rgba(20, 35, 63, 0.06);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stats--modern .stat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(20, 35, 63, 0.1);
+}
+
+.stat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.stat--users .stat-icon {
+  background: #e8f0ff;
+  color: #2946d3;
+}
+
+.stat--equip .stat-icon {
+  background: #e8f7ee;
+  color: #1b6b3a;
+}
+
+.stat--maint .stat-icon {
+  background: #fff4e5;
+  color: #9a5b00;
+}
+
+.stat--aff .stat-icon {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.stat-body {
+  min-width: 0;
+}
+
+.stat p {
+  margin: 0;
+  color: #5a6b85;
+  font-size: 0.8rem;
+}
+
+.stat strong {
+  display: block;
+  color: #14345f;
+  font-size: 1.15rem;
+  margin-top: 0.2rem;
+}
+
+.stats--modern .stat strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.stat-hint {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: #6b7f9f;
+}
+
+/* Parc informatique (admin) */
+.parc-overview {
+  margin-bottom: 1.35rem;
+  padding: 1.15rem 1.2rem 1.25rem;
+  background: #fff;
+  border: 1px solid #dce6f5;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(20, 35, 63, 0.06);
+}
+
+.parc-overview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.parc-overview-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0f1f3d;
+}
+
+.parc-overview-sub {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: #6b7f9f;
+}
+
+.parc-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.parc-total-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.parc-total-chip--all {
+  background: #fff;
+  color: #1b2b4b;
+  border-color: #cdd7e8;
+}
+
+.parc-total-chip--ok {
+  background: #e8f7ee;
+  color: #1b6b3a;
+}
+
+.parc-total-chip--warn {
+  background: #fff4e5;
+  color: #9a5b00;
+}
+
+.parc-total-chip--muted {
+  background: #eceff4;
+  color: #4a5568;
+}
+
+.parc-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.parc-cat-card {
+  background: linear-gradient(180deg, #fbfcff 0%, #f5f8fe 100%);
+  border: 1px solid #e2e9f5;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 4px 14px rgba(20, 35, 63, 0.04);
+}
+
+.parc-cat-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.parc-cat-pct {
+  margin-left: auto;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #1b6b3a;
+  background: #e8f7ee;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.parc-cat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: #eaf1ff;
+  color: #2946d3;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.parc-cat-titles h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #0f1f3d;
+}
+
+.parc-cat-titles p {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: #6b7f9f;
+}
+
+.parc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #6b7f9f;
+}
+
+.parc-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.parc-legend span:nth-child(1)::before {
+  background: #2ea855;
+}
+
+.parc-legend span:nth-child(2)::before {
+  background: #e6a817;
+}
+
+.parc-legend span:nth-child(3)::before {
+  background: #94a3b8;
+}
+
+.parc-more-modeles {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6b7f9f;
+}
+
+.parc-progress {
+  display: flex;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #edf1f7;
+  margin-bottom: 10px;
+}
+
+.parc-progress-seg {
+  height: 100%;
+  min-width: 0;
+  transition: width 0.25s ease;
+}
+
+.parc-progress-seg--ok {
+  background: #2ea855;
+}
+
+.parc-progress-seg--warn {
+  background: #e6a817;
+}
+
+.parc-progress-seg--muted {
+  background: #94a3b8;
+}
+
+.parc-modele-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.parc-modele-item {
+  padding-top: 6px;
+  border-top: 1px dashed #e8edf5;
+}
+
+.parc-modele-item:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.parc-modele-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 0.8rem;
+  color: #223a5f;
+}
+
+.parc-modele-ratio {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #2946d3;
+  white-space: nowrap;
+}
+
+.parc-modele-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: #edf1f7;
+  overflow: hidden;
+}
+
+.parc-modele-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #2946d3, #56b6c6);
+  border-radius: inherit;
+  min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .parc-cat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .dash-hero-title {
+    font-size: 1.2rem;
+  }
+
+  .stats--modern .stat {
+    padding: 0.85rem;
+  }
+}
+
+/* ============================================
+   Grille du dashboard (2 colonnes desktop, 1 mobile)
+   ============================================ */
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dash-span-full {
+  grid-column: 1 / -1;
+}
+
+/* ============================================
+   Tableaux du dashboard - scroll horizontal auto
+   La scrollbar n'apparaît QUE si la table dépasse la largeur du conteneur.
+   Sur grand écran : pas de barre. Sur petit écran : scroll dispo.
+   ============================================ */
+.dash-grid .table-card {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dash-grid .table-card table {
+  display: table;            /* on garde le rendu tableau natif (th/td alignés) */
+  width: 100%;
+  min-width: 320px;          /* largeur min pour activer le scroll si écran trop étroit */
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+/* Tableau Affectations (5 colonnes) a besoin de plus de place */
+.dash-grid .dash-span-full table {
+  min-width: 520px;
+}
+
+.dash-grid .table-card th,
+.dash-grid .table-card td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #eef2f8;
+  color: #223a5f;
+  font-size: 0.88rem;
+  white-space: normal;
+}
+
+.dash-grid .table-card thead th {
+  background: #f5f8fe;
+  font-weight: 700;
+  color: #0f1f3d;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Header, "+ X autres" et message vide restent visibles pendant le scroll horizontal */
+.dash-grid .table-card .table-head,
+.dash-grid .table-card .dash-more,
+.dash-grid .table-card .empty {
+  position: sticky;
+  left: 0;
+}
+
+.dash-grid .table-card .table-head {
+  background: #fff;
+  z-index: 2;
+}
+
+/* Scrollbar discrète (visible uniquement quand scroll nécessaire) */
+.dash-grid .table-card::-webkit-scrollbar {
+  height: 6px;
+}
+.dash-grid .table-card::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dash-grid .table-card::-webkit-scrollbar-thumb {
+  background: #c1cee0;
+  border-radius: 3px;
+}
+.dash-grid .table-card::-webkit-scrollbar-thumb:hover {
+  background: #93a8c4;
+}
+
+@media (max-width: 600px) {
+  .dash-grid .table-card th,
+  .dash-grid .table-card td {
+    padding: 8px 10px;
+    font-size: 0.82rem;
+  }
+}
+td {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============================================
+   Textes secondaires
+   ============================================ */
+.dash-more {
+  margin: 0.65rem 0 0;
+  font-size: 0.8rem;
+  color: #6b7f9f;
+}
+
+.dash-muted {
+  color: #6b7f9f;
+  font-size: 0.85em;
+}
+
+/* ============================================
+   Boutons et filtres
+   ============================================ */
+.primary-btn {
+  border-radius: var(--radius);
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  border: none;
+  background: var(--bleu-action, #2946d3);
+  color: #fff;
+}
+
+.icon-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  list-style: none;
+  background: #f0f5ff;
+  border: 1px solid #dce6f5;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  color: #2a4570;
+}
+
+.icon-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.icon-legend i {
+  font-size: 1rem;
+  color: #3d5f99;
+}
+
+.row-actions--labeled {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 1px solid #cdd7e8;
+  border-radius: 8px;
+  background: #fff;
+  color: #234069;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.action-btn i {
+  font-size: 0.95rem;
+}
+
+.action-btn:hover:not(:disabled) {
+  background: #edf3ff;
+  border-color: #9eb8f5;
+}
+
+.action-btn--primary {
+  border-color: #9eb8f5;
+  background: #e8f0ff;
+  color: #1d3d98;
+}
+
+.action-btn--success {
+  border-color: #86efac;
+  background: #ecfdf5;
+  color: #166534;
+}
+
+.action-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Pas de tooltip flottant dans les zones scrollables (souvent masque) */
+.table-scroll .icon-btn::after {
+  display: none;
+}
+
+.filter-select {
+  border: 1px solid #cdd7e8;
+  border-radius: var(--radius);
+  padding: 9px 10px;
+  background: #fbfcff;
+  color: #223a5f;
+  min-width: 132px;
+}
+
+.table-actions-bar {
+  margin-bottom: 0;
+}
+
+.dash-filters {
+  margin-bottom: 12px;
+}
+
+.dash-filters .table-filters {
+  margin-left: 0;
+  width: 100%;
+}
+
+.dash-filters .search input {
+  width: min(420px, 100%);
+}
+
+/* ============================================
+   Graphiques
+   ============================================ */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.chart-card {
+  background: #fff;
+  border: 1px solid #e2e9f5;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 6px 20px rgba(20, 35, 63, 0.05);
+}
+
+.chart-card-full {
+  grid-column: 1 / -1;
+}
+
+.chart-head {
+  margin-bottom: 10px;
+}
+
+.chart-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #0f1f3d;
+}
+
+.chart-desc {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: #6b7f9f;
+}
+
+/* ============================================
+   Responsive : passage en 1 colonne sous 900px
+   ============================================ */
+@media (max-width: 900px) {
+  .dash-grid,
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.dash-grid .table-card {
+  overflow-x: hidden;
+}
+
+@media (max-width: 900px) {
+  .dash-grid .table-card {
+    overflow-x: auto;
+  }
+}

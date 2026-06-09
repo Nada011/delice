@@ -1,0 +1,575 @@
+<app-page [title]="pageTitle()">
+      <section class="table-card" *ngIf="isAdmin() && section === 'gestion'">
+        <div class="table-head">
+         
+          <div class="table-filters">
+            <div class="search">
+              <input type="text" [formControl]="searchControl" placeholder="Chercher equipement..." />
+            </div>
+            <select class="filter-select" [formControl]="statutGestionFilter" aria-label="Filtre statut">
+              <option value="ALL">Tous statuts</option>
+              <option *ngFor="let s of equipementStatuts" [value]="s">{{ s }}</option>
+            </select>
+            <select class="filter-select" [formControl]="categorieGestionFilter" aria-label="Filtre categorie">
+              <option value="ALL">Toutes categories</option>
+              <option *ngFor="let c of categories" [value]="c.id">{{ c.nom }}</option>
+            </select>
+          </div>
+          <div class="table-actions">
+            <button type="button" class="icon-btn" (click)="openCreate()" data-tooltip="Ajouter" aria-label="Ajouter">
+              <i class="bi bi-plus-lg"></i>
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
+              (click)="loadEquipements()"
+              data-tooltip="Actualiser"
+              aria-label="Actualiser"
+            >
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </div>
+        </div>
+
+        <p class="list-loading" *ngIf="isLoadingList">Chargement des equipements...</p>
+        <p class="empty" *ngIf="!isLoadingList && filteredEquipements.length === 0">Aucun resultat.</p>
+
+        <div class="table-scroll table-scroll--wide" *ngIf="!isLoadingList && filteredEquipements.length > 0">
+          <table>
+            <thead>
+              <tr>
+                <th>Identifiant</th>
+                <th>Modele</th>
+                <th>Statut</th>
+                <th>Affecte a</th>
+                <th>Categorie</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let e of filteredEquipements; trackBy: trackByEquipementId">
+                <td><strong>{{ e.identifiant || '—' }}</strong></td>
+                <td>{{ e.nom }}</td>
+                <td><span [class]="equipementStatutClass(e.statut)">{{ e.statut || '—' }}</span></td>
+                <td>{{ equipementAffectationLabel(e) }}</td>
+                <td>{{ categorieName(e.categorieId) }}</td>
+                <td class="row-actions">
+                  <button type="button" class="icon-btn" (click)="editEquipement(e)" data-tooltip="Modifier" aria-label="Modifier">
+                    <i class="bi bi-pencil-square"></i>
+                  </button>
+                  <button type="button" class="icon-btn" (click)="requestDelete(e)" data-tooltip="Supprimer" aria-label="Supprimer">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="equip-cards" *ngIf="!isLoadingList && filteredEquipements.length > 0">
+          <article class="equip-card" *ngFor="let e of filteredEquipements; trackBy: trackByEquipementId">
+            <div class="equip-card-head">
+              <strong>{{ e.nom }}</strong>
+            </div>
+            <p class="equip-card-desc" *ngIf="e.description">{{ e.description }}</p>
+            <div class="equip-card-meta">
+              <span [class]="equipementStatutClass(e.statut)">{{ e.statut || '—' }}</span>
+              <span>{{ categorieName(e.categorieId) }}</span>
+              <span>{{ e.dateAjout || '—' }}</span>
+            </div>
+            <div class="equip-card-actions row-actions">
+              <button type="button" class="icon-btn" (click)="editEquipement(e)" data-tooltip="Modifier" aria-label="Modifier">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+              <button type="button" class="icon-btn" (click)="requestDelete(e)" data-tooltip="Supprimer" aria-label="Supprimer">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="table-card" *ngIf="section === 'mes'">
+        <div class="table-head">
+       
+          <div class="table-filters">
+            <div class="search">
+              <input type="text" [formControl]="searchMesControl" placeholder="Chercher (nom, statut, categorie...)" />
+            </div>
+            <select class="filter-select" [formControl]="statutMesFilter" aria-label="Filtre statut">
+              <option value="ALL">Tous statuts</option>
+              <option *ngFor="let s of equipementStatuts" [value]="s">{{ s }}</option>
+            </select>
+            <select class="filter-select" [formControl]="categorieMesFilter" aria-label="Filtre categorie">
+              <option value="ALL">Toutes categories</option>
+              <option *ngFor="let c of categories" [value]="c.id">{{ c.nom }}</option>
+            </select>
+          </div>
+          <div class="table-actions">
+            <button
+              type="button"
+              class="icon-btn"
+              *ngIf="canDeclarePanne()"
+              (click)="openDeclare()"
+              [disabled]="mesEquipements.length === 0"
+              data-tooltip="Declencher panne"
+              aria-label="Declencher panne"
+            >
+              <i class="bi bi-tools"></i>
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
+              (click)="refreshUserSections()"
+              data-tooltip="Actualiser"
+              aria-label="Actualiser"
+            >
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </div>
+        </div>
+
+          <p class="list-loading" *ngIf="isLoadingMes">Chargement...</p>
+        <p class="empty" *ngIf="!isLoadingMes && mesEquipements.length === 0">Aucun equipement affecte.</p>
+        <p class="empty" *ngIf="!isLoadingMes && mesEquipements.length > 0 && filteredMesEquipements.length === 0">Aucun resultat pour ces filtres.</p>
+
+        <div class="table-scroll table-scroll--wide" *ngIf="!isLoadingMes && filteredMesEquipements.length > 0">
+          <table>
+            <thead>
+              <tr>
+                <th>Identifiant</th>
+                <th>Modele</th>
+                <th>Statut</th>
+                <th>Categorie</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let e of filteredMesEquipements; trackBy: trackByEquipementId">
+                <td><strong>{{ e.identifiant || '—' }}</strong></td>
+                <td>{{ e.nom }}</td>
+                <td><span [class]="equipementStatutClass(e.statut)">{{ e.statut || '—' }}</span></td>
+                <td>{{ categorieName(e.categorieId) }}</td>
+                <td class="row-actions">
+                  <button type="button" class="icon-btn" (click)="openDetail(e)" data-tooltip="Voir details" aria-label="Voir details">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                  <button type="button" class="icon-btn" *ngIf="canDeclarePanne()" (click)="openDeclareFor(e.id)" data-tooltip="Signaler panne" aria-label="Signaler panne">
+                    <i class="bi bi-exclamation-triangle"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="equip-cards" *ngIf="!isLoadingMes && filteredMesEquipements.length > 0">
+          <article class="equip-card" *ngFor="let e of filteredMesEquipements; trackBy: trackByEquipementId">
+            <div class="equip-card-head">
+              <strong>{{ e.nom }}</strong>
+            </div>
+            <div class="equip-card-meta">
+              <span [class]="equipementStatutClass(e.statut)">{{ e.statut || '—' }}</span>
+              <span>{{ categorieName(e.categorieId) }}</span>
+              <span>{{ e.dateAjout || '—' }}</span>
+            </div>
+            <p class="equip-card-desc" *ngIf="e.description">{{ e.description }}</p>
+            <div class="equip-card-actions row-actions">
+              <button type="button" class="icon-btn" (click)="openDetail(e)" data-tooltip="Voir details" aria-label="Voir details">
+                <i class="bi bi-eye"></i>
+              </button>
+              <button type="button" class="icon-btn" *ngIf="canDeclarePanne()" (click)="openDeclareFor(e.id)" data-tooltip="Signaler panne" aria-label="Signaler panne">
+                <i class="bi bi-exclamation-triangle"></i>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="table-card" *ngIf="section === 'disponibles'">
+        <div class="table-head">
+       
+          <div class="table-filters">
+            <div class="search">
+              <input type="text" [formControl]="searchDispoControl" placeholder="Chercher equipement..." />
+            </div>
+            <select class="filter-select" [formControl]="statutDispoFilter" aria-label="Filtre statut">
+              <option value="ACTIF">Actif</option>
+            </select>
+            <select class="filter-select" [formControl]="categorieDispoFilter" aria-label="Filtre categorie">
+              <option value="ALL">Toutes categories</option>
+              <option *ngFor="let c of categories" [value]="c.id">{{ c.nom }}</option>
+            </select>
+          </div>
+          <div class="table-actions">
+            <button
+              type="button"
+              class="btn-demande-stock"
+              *ngIf="canDemanderEquipement() && filteredDisponibles.length > 0"
+              (click)="openDemandeFor()"
+              data-tooltip="Demander un equipement du stock"
+            >
+              <i class="bi bi-send"></i>
+              Demander
+            </button>
+            <button type="button" class="icon-btn" (click)="loadDisponibles()" data-tooltip="Actualiser" aria-label="Actualiser">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </div>
+        </div>
+        <p class="list-loading" *ngIf="isLoadingDispo">Chargement...</p>
+        <p class="empty" *ngIf="!isLoadingDispo && disponibles.length === 0">
+          Aucun equipement disponible (stock epuise, en maintenance ou hors service).
+        </p>
+        <p class="empty" *ngIf="!isLoadingDispo && disponibles.length > 0 && filteredDisponibles.length === 0">Aucun resultat pour ces filtres.</p>
+
+        <div class="table-scroll table-scroll--wide" *ngIf="!isLoadingDispo && filteredDisponibles.length > 0">
+          <table>
+            <thead>
+              <tr>
+                <th>Identifiant</th>
+                <th>Modele</th>
+                <th>Statut</th>
+                <th>Categorie</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let e of filteredDisponibles; trackBy: trackByEquipementId">
+                <td><strong>{{ e.identifiant || '—' }}</strong></td>
+                <td>
+                  <strong>{{ e.nom }}</strong>
+                  <p class="stock-line-sub" *ngIf="e.description">{{ e.description }}</p>
+                </td>
+                <td><span [class]="equipementStatutClass(e.statut)">{{ e.statut || '—' }}</span></td>
+                <td>{{ categorieName(e.categorieId) }}</td>
+                <td class="row-actions">
+                  <button type="button" class="icon-btn" (click)="openDetail(e)" data-tooltip="Voir details" aria-label="Voir details">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-row-demande"
+                    *ngIf="canDemanderItem(e)"
+                    (click)="openDemandeFor(e.id)"
+                    data-tooltip="Demander cet equipement"
+                    aria-label="Demander cet equipement"
+                  >
+                    <i class="bi bi-send"></i>
+                    Demander
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="equip-cards" *ngIf="!isLoadingDispo && filteredDisponibles.length > 0">
+          <article class="equip-card" *ngFor="let e of filteredDisponibles; trackBy: trackByEquipementId">
+            <div class="equip-card-head">
+              <strong>{{ e.nom }}</strong>
+              
+            </div>
+            <div class="equip-card-meta">
+              <strong>{{ e.identifiant }}</strong>
+              <span [class]="equipementStatutClass(e.statut)">{{ e.statut || '—' }}</span>
+              <span>{{ categorieName(e.categorieId) }}</span>
+            </div>
+            <p class="equip-card-desc" *ngIf="e.description">{{ e.description }}</p>
+            <div class="equip-card-actions row-actions">
+              <button type="button" class="icon-btn" (click)="openDetail(e)" data-tooltip="Voir details" aria-label="Voir details">
+                <i class="bi bi-eye"></i>
+              </button>
+              <button
+                type="button"
+                class="btn-row-demande"
+                *ngIf="canDemanderItem(e)"
+                (click)="openDemandeFor(e.id)"
+              >
+                <i class="bi bi-send"></i>
+                Demander
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="table-card" *ngIf="section === 'demandes'">
+        <div class="table-head">
+          <div class="table-actions">
+            <button type="button" class="icon-btn" (click)="loadMesDemandes()" data-tooltip="Actualiser" aria-label="Actualiser">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </div>
+        </div>
+        <p class="list-loading" *ngIf="isLoadingDemandes">Chargement...</p>
+        <p class="empty" *ngIf="!isLoadingDemandes && mesDemandes.length === 0">Aucune demande envoyee.</p>
+
+        <div class="table-scroll table-scroll--wide" *ngIf="!isLoadingDemandes && mesDemandes.length > 0">
+          <table>
+            <thead>
+              <tr>
+                <th>Equipement</th>
+                <th>Message</th>
+                <th>Statut</th>
+                <th>Date demande</th>
+                <th>Reponse admin</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let d of mesDemandes; trackBy: trackByDemandeId">
+                <td><strong>{{ d.equipementNom || '—' }}</strong></td>
+                <td>{{ d.message || '—' }}</td>
+                <td><span [class]="demandeStatutClass(d.statut)">{{ d.statut || '—' }}</span></td>
+                <td>{{ d.dateDemande || '—' }}</td>
+                <td>{{ d.commentaireAdmin || '—' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+</app-page>
+
+<section
+  class="modal-backdrop modal-backdrop--dismissible"
+  *ngIf="showModal"
+  (click)="onEquipementModalBackdropClick($event)"
+>
+  <article class="modal-card modal-wide" role="dialog" aria-modal="true" aria-label="Equipement" (click)="$event.stopPropagation()">
+    <div class="modal-card-head">
+      <h3>{{ editingId ? 'Modifier equipement' : 'Ajouter equipement' }}</h3>
+      <button type="button" class="icon-close" (click)="closeModal()" aria-label="Fermer">×</button>
+    </div>
+    <form class="auth-form modal-form" [formGroup]="equipementForm" (ngSubmit)="saveEquipement()">
+      <div class="form-grid">
+        <div class="field field--full">
+          <label for="nom">Nom *</label>
+          <input id="nom" type="text" formControlName="nom" placeholder="Ex. PC Dell Latitude" />
+          <small class="field-error" *ngIf="isInvalid('nom')">Requis</small>
+        </div>
+        <ng-container *ngIf="!editingId">
+          <div class="field field--full">
+            <label for="quantite">Nombre d'unites a creer *</label>
+            <input id="quantite" type="number" min="1" formControlName="quantite" />
+            <small class="field-hint">Chaque unite recoit un identifiant unique (ex. PC-DELL-0001 … 0050)</small>
+            <small class="field-error" *ngIf="isInvalid('quantite')">Minimum 1</small>
+          </div>
+          <div class="field field--full" *ngIf="equipementForm.get('quantite')?.value === 1">
+            <label for="identifiant">Identifiant (optionnel)</label>
+            <input id="identifiant" type="text" formControlName="identifiant" placeholder="Ex. PC-DELL-0051" />
+            <small class="field-hint">Laissez vide pour generation automatique</small>
+          </div>
+        </ng-container>
+        <div class="field field--full" *ngIf="editingId">
+          <label>Identifiant</label>
+          <input type="text" [value]="equipementForm.get('identifiant')?.value" readonly class="input-readonly" />
+          <small class="field-hint">Non modifiable</small>
+        </div>
+        <div class="field field--full">
+          <label for="statut">Statut *</label>
+          <select id="statut" formControlName="statut">
+            <option value="ACTIF">ACTIF</option>
+            <option value="EN_MAINTENANCE">EN_MAINTENANCE</option>
+            <option value="HORS_SERVICE">HORS_SERVICE</option>
+          </select>
+          <small class="field-error" *ngIf="isInvalid('statut')">Requis</small>
+        </div>
+        <div class="field field--full">
+          <label for="dateAjout">Date ajout *</label>
+          <input id="dateAjout" type="date" formControlName="dateAjout" />
+          <small class="field-error" *ngIf="isInvalid('dateAjout')">Requis</small>
+        </div>
+        <div class="field field--full">
+          <label for="categorieId">Categorie</label>
+          <select id="categorieId" formControlName="categorieId">
+            <option [ngValue]="null">Aucune</option>
+            <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.nom }}</option>
+          </select>
+        </div>
+        <div class="field field--full">
+          <label for="description">Description</label>
+          <input id="description" type="text" formControlName="description" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary" (click)="closeModal()">Annuler</button>
+        <button type="submit" [disabled]="isSaving">{{ isSaving ? 'Enregistrement...' : 'Enregistrer' }}</button>
+      </div>
+    </form>
+  </article>
+</section>
+
+<section class="modal-backdrop" *ngIf="showDeleteConfirm">
+  <article class="modal-card" role="dialog" aria-modal="true" aria-label="Supprimer">
+    <div class="modal-card-head">
+      <h3>Confirmer la suppression</h3>
+      <button type="button" class="icon-close" (click)="cancelDelete()" aria-label="Fermer">×</button>
+    </div>
+    <p>{{ deleteConfirmMessage() }}</p>
+    <div class="modal-actions">
+      <button type="button" class="secondary" (click)="cancelDelete()" [disabled]="isSaving">Annuler</button>
+      <button type="button" class="danger" (click)="confirmDelete()" [disabled]="isSaving">
+        {{ isSaving ? '...' : 'Valider' }}
+      </button>
+    </div>
+  </article>
+</section>
+
+<section class="modal-backdrop" *ngIf="showDemandeModal">
+  <article class="modal-card modal-wide" role="dialog" aria-modal="true" aria-label="Demande equipement">
+    <div class="modal-card-head">
+      <h3>Demander un equipement</h3>
+      <button type="button" class="icon-close" (click)="closeDemandeModal()" aria-label="Fermer">×</button>
+    </div>
+    <form class="auth-form modal-form" [formGroup]="demandeForm" (ngSubmit)="submitDemande()">
+      <div class="form-grid">
+        <div class="field field--full">
+          <label for="equipementDemande">Equipement *</label>
+          <select id="equipementDemande" formControlName="equipementId">
+            <option [ngValue]="null">Choisir</option>
+            <option *ngFor="let e of disponibles" [ngValue]="e.id">
+              {{ equipementLabel(e) }}
+            </option>
+          </select>
+        </div>
+        <div class="field field--full">
+          <label for="messageDemande">Message (optionnel)</label>
+          <textarea id="messageDemande" rows="3" formControlName="message" placeholder="Motif de la demande..."></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="secondary" (click)="closeDemandeModal()">Annuler</button>
+        <button type="submit" [disabled]="isSaving">{{ isSaving ? 'Envoi...' : 'Envoyer la demande' }}</button>
+      </div>
+    </form>
+  </article>
+</section>
+
+<section class="modal-backdrop" *ngIf="showDeclareModal">
+  <article class="modal-card modal-wide" role="dialog" aria-modal="true" aria-label="Declaration panne">
+    <div class="modal-card-head">
+      <h3>Declencher une panne</h3>
+      <button type="button" class="icon-close" (click)="closeDeclareModal()" aria-label="Fermer">×</button>
+    </div>
+    <form class="auth-form modal-form" [formGroup]="declareForm" (ngSubmit)="submitDeclare()">
+      <div class="form-grid">
+        <div class="field field--full">
+          <label for="equipementPanne">Equipement *</label>
+          <select id="equipementPanne" formControlName="equipementId">
+            <option [ngValue]="null">Choisir</option>
+            <option *ngFor="let e of mesEquipements" [ngValue]="e.id">{{ equipementLabel(e) }}</option>
+          </select>
+        </div>
+        <div class="field field--full">
+          <label for="typePanne">Type de panne *</label>
+          <select id="typePanne" formControlName="type" class="select-scroll" size="6" aria-label="Type de panne">
+            <option value="">Choisir un type</option>
+            <option *ngFor="let t of typesPanne" [value]="t">{{ t }}</option>
+          </select>
+          <small class="field-error" *ngIf="declareForm.get('type')?.invalid && declareForm.get('type')?.touched">
+            Requis
+          </small>
+        </div>
+        <div class="field field--full">
+          <label for="descriptionPanne">Description *</label>
+          <textarea id="descriptionPanne" rows="3" formControlName="description" placeholder="Decrivez la panne..."></textarea>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary" (click)="closeDeclareModal()">Annuler</button>
+        <button type="submit" [disabled]="isSaving">{{ isSaving ? 'Envoi...' : 'Envoyer' }}</button>
+      </div>
+    </form>
+  </article>
+</section>
+
+<section
+  class="modal-backdrop modal-backdrop--dismissible"
+  *ngIf="showDetailModal"
+  (click)="onDetailBackdropClick($event)"
+>
+  <article class="modal-card modal-detail" role="dialog" aria-modal="true" aria-label="Details equipement" (click)="$event.stopPropagation()">
+    <header class="detail-modal-head">
+      <div>
+        <p class="detail-modal-kicker">Fiche equipement</p>
+        <h3 class="detail-modal-title">{{ detailEquipement?.nom || 'Equipement' }}</h3>
+      </div>
+      <div class="detail-modal-head-actions">
+        <button type="button" class="icon-close" (click)="closeDetailModal()" aria-label="Fermer">×</button>
+      </div>
+    </header>
+
+    <p class="list-loading" *ngIf="loadingDetail">Chargement...</p>
+
+    <div class="detail-modal-body" *ngIf="!loadingDetail && detailEquipement">
+      <ng-container *ngIf="detailTimeline.length > 0">
+        <section class="detail-timeline-block" aria-labelledby="timeline-heading">
+          <h4 id="timeline-heading" class="detail-section-title">Historique des maintenances</h4>
+          <p class="detail-section-lead">Suivi chronologique des interventions sur cet equipement.</p>
+          <ul class="timeline timeline-enhanced">
+            <li *ngFor="let step of detailTimeline; trackBy: trackByMaintenanceId">
+              <div class="timeline-dot" [ngClass]="maintenanceDotClass(step.statutMaintenance)"></div>
+              <div class="timeline-body">
+                <div class="timeline-meta">
+                  <span [class]="maintenancePillClass(step.statutMaintenance)">{{ step.statutMaintenance || '—' }}</span>
+                  <span class="timeline-date">{{ step.dateMaintenance || '—' }}</span>
+                </div>
+                <p class="timeline-desc">{{ step.description || '—' }}</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </ng-container>
+
+      <section class="detail-report" aria-labelledby="report-heading">
+        <h4 id="report-heading" class="detail-report-title">Rapport — informations equipement</h4>
+        <dl class="detail-report-grid">
+          <div class="detail-report-row">
+            <dt>Identifiant</dt>
+            <dd>{{ detailEquipement.id }}</dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Nom</dt>
+            <dd>{{ detailEquipement.nom || '—' }}</dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Description</dt>
+            <dd>{{ detailEquipement.description || '—' }}</dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Identifiant</dt>
+            <dd><strong>{{ detailEquipement.identifiant || '—' }}</strong></dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Affectation</dt>
+            <dd>{{ equipementAffectationLabel(detailEquipement) }}</dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Statut</dt>
+            <dd><span [class]="equipementStatutClass(detailEquipement.statut)">{{ detailEquipement.statut || '—' }}</span></dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Date d'ajout</dt>
+            <dd>{{ detailEquipement.dateAjout || '—' }}</dd>
+          </div>
+          <div class="detail-report-row" *ngIf="detailEquipement.categorieId != null">
+            <dt>Categorie</dt>
+            <dd>{{ categorieName(detailEquipement.categorieId) }}</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </article>
+</section>
+
+<section class="modal-backdrop" *ngIf="modalMessage">
+  <article class="modal-card" role="dialog" aria-modal="true" aria-label="Erreur">
+    <div class="modal-card-head">
+      <h3>{{ modalTitle }}</h3>
+      <button type="button" class="icon-close" (click)="closeInfoModal()" aria-label="Fermer">×</button>
+    </div>
+    <p>{{ modalMessage }}</p>
+  </article>
+</section>

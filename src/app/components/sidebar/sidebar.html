@@ -1,0 +1,96 @@
+<aside class="sidebar" aria-label="Navigation principale">
+  <div class="brand">
+    <img src="/assets/delice_logo.jpg" alt="Delice" />
+    <div>
+      <strong>Delice</strong>
+      <small>{{ roleLabel() }}</small>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-block nav-block--compact">
+      <a
+        [routerLink]="dashboardLink()"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link"
+      >
+        <i class="bi bi-speedometer2" aria-hidden="true"></i>
+        <span>{{ dashboardLabel() }}</span>
+      </a>
+
+      @if (isAdmin()) {
+        <a routerLink="/admin/users" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-people" aria-hidden="true"></i>
+          <span>Utilisateurs</span>
+        </a>
+        <a routerLink="/admin/categories" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-tags" aria-hidden="true"></i>
+          <span>Categories</span>
+        </a>
+      }
+
+      @if (isTechnicien()) {
+        <a [routerLink]="['/dashboard/tech']" [fragment]="'mt-file'" class="nav-link">
+          <i class="bi bi-inbox" aria-hidden="true"></i>
+          <span>File d&apos;attente</span>
+        </a>
+        <a [routerLink]="['/dashboard/tech']" [fragment]="'mt-liste'" class="nav-link">
+          <i class="bi bi-list-check" aria-hidden="true"></i>
+          <span>Interventions</span>
+        </a>
+      }
+    </div>
+
+    @if (isUtilisateur()) {
+      <a routerLink="/maintenances" routerLinkActive="active" class="nav-link">
+        <i class="bi bi-wrench-adjustable" aria-hidden="true"></i>
+        <span>Mes signalements</span>
+      </a>
+    }
+
+    @if (canAccessEquipements()) {
+      <div class="nav-group">
+        <div class="nav-group-label">Equipements</div>
+        <a routerLink="/equipements/mes" routerLinkActive="active" class="nav-sub-link">
+          <i class="bi bi-pc-display" aria-hidden="true"></i>
+          Mes équipements
+        </a>
+        <a routerLink="/equipements/disponibles" routerLinkActive="active" class="nav-sub-link">
+          <i class="bi bi-box-seam" aria-hidden="true"></i>
+          Stock disponible
+        </a>
+        @if (!isAdmin()) {
+          <a routerLink="/equipements/demandes" routerLinkActive="active" class="nav-sub-link">
+            <i class="bi bi-envelope-paper" aria-hidden="true"></i>
+            Mes demandes
+          </a>
+        }
+        @if (isAdmin()) {
+          <a routerLink="/equipements/demandes-admin" routerLinkActive="active" class="nav-sub-link">
+            <i class="bi bi-send-check" aria-hidden="true"></i>
+            Demandes equipement
+          </a>
+          <a routerLink="/equipements/gestion" routerLinkActive="active" class="nav-sub-link">
+            <i class="bi bi-hdd-stack" aria-hidden="true"></i>
+            Administration du parc
+          </a>
+        }
+      </div>
+    }
+
+    @if (isAdmin()) {
+      <div class="nav-group">
+        <div class="nav-group-label">Affectations</div>
+        <a routerLink="/admin/affectations/gestion" routerLinkActive="active" class="nav-sub-link">
+          <i class="bi bi-diagram-3" aria-hidden="true"></i>
+          Gestion
+        </a>
+        <a routerLink="/admin/affectations/historique" routerLinkActive="active" class="nav-sub-link">
+          <i class="bi bi-clock-history" aria-hidden="true"></i>
+          Historique
+        </a>
+      </div>
+    }
+  </nav>
+</aside>

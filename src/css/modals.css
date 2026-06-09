@@ -1,0 +1,290 @@
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 24, 40, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 999;
+}
+
+.modal-backdrop--dismissible {
+  cursor: pointer;
+}
+
+.modal-backdrop--dismissible .modal-card {
+  cursor: default;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: min(460px, 100%);
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #d9e3f2;
+  padding: 1.1rem;
+  box-shadow: 0 16px 35px rgba(20, 35, 63, 0.2);
+}
+
+.modal-card h3 {
+  margin: 0 0 0.45rem;
+  color: #1b2b4b;
+}
+
+.modal-card p {
+  margin: 0 0 0.8rem;
+  color: #4a607f;
+}
+
+.modal-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.modal-card-head h3 {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.modal-head-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.modal-head-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-grid;
+  place-items: center;
+  background: #eaf1ff;
+  color: #234069;
+  flex-shrink: 0;
+}
+
+.modal-head h3 {
+  margin: 0;
+  color: #0f1f3d;
+}
+
+.modal-head p {
+  margin: 2px 0 0;
+  color: #6b7f9f;
+  font-size: 0.82rem;
+}
+
+.modal-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.modal-wide,
+.modal-detail {
+  max-width: 640px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-detail {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.detail-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid #e8edf5;
+  background: #fbfcff;
+}
+
+.detail-modal-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7f9f;
+}
+
+.detail-modal-title {
+  margin: 0.25rem 0 0;
+  font-size: 1.15rem;
+  color: #0f1f3d;
+}
+
+.detail-modal-head-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.detail-modal-body {
+  padding: 1rem 1.1rem 1.2rem;
+  overflow-y: auto;
+}
+
+.modal-detail .detail-modal-body {
+  flex: 1;
+}
+
+.icon-close {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: #4d6287;
+  font-size: 1.35rem;
+  line-height: 1;
+  padding: 0.15rem 0.45rem;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+
+.icon-close:hover {
+  background: #e9eef8;
+  color: #1b2b4b;
+}
+
+.modal-form {
+  text-align: left;
+  gap: 0.75rem;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  margin-top: 0.35rem;
+}
+
+.modal-card button.danger {
+  background: #c62828;
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.modal-card button.danger:hover:not(:disabled) {
+  background: #9a1f1f;
+}
+
+/* Une colonne par defaut ; seule la ligne nom/prenom est en 2 colonnes */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.form-grid .field--full {
+  width: 100%;
+}
+
+.form-grid .form-row-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+
+.modal-head-icon.avatar-initials,
+.detail-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2946d3, #56b6c6);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.detail-modal-head-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.field label {
+  color: #283b5f;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.field input,
+.field select,
+.field textarea,
+.modal-form .form-grid input,
+.modal-form .form-grid select,
+.modal-form .form-grid textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cdd7e8;
+  border-radius: 10px;
+  padding: 10px 11px;
+  background: #fbfcff;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 4.5rem;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.modal-form .form-grid input:focus,
+.modal-form .form-grid select:focus,
+.modal-form .form-grid textarea:focus {
+  outline: none;
+  border-color: #9ab4e5;
+  box-shadow: 0 0 0 3px rgba(56, 101, 199, 0.14);
+}
+
+.modal-form .form-grid .field-error,
+.modal-form .form-grid .field-hint {
+  margin: 0;
+}
+
+.modal-form .form-grid select.select-scroll {
+  min-height: 8.5rem;
+}
+
+@media (max-width: 560px) {
+  .form-grid .form-row-pair {
+    grid-template-columns: 1fr;
+  }
+}

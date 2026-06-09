@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/ng-openapi-gen/ng-openapi-gen-schema.json",
+  "input": "openapi/.delice-api.processed.json",
+  "output": "src/app/api",
+  "promises": false,
+  "removeStaleFiles": true
+}

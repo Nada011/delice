@@ -1,0 +1,212 @@
+<app-page [title]="pageTitle">
+      <section class="stats" *ngIf="role === 'UTILISATEUR'">
+        <article class="stat">
+          <p>Total signalements</p>
+          <strong>{{ listePrincipale.length }}</strong>
+        </article>
+        <article class="stat">
+          <p>En attente</p>
+          <strong>{{ listePrincipale.filter(m => m.statutMaintenance === 'SIGNALEE').length }}</strong>
+        </article>
+        <article class="stat">
+          <p>En cours</p>
+          <strong>{{ listePrincipale.filter(m => m.statutMaintenance === 'EN_COURS').length }}</strong>
+        </article>
+        <article class="stat">
+          <p>Terminees</p>
+          <strong>{{ listePrincipale.filter(m => m.statutMaintenance === 'TERMINEE').length }}</strong>
+        </article>
+      </section>
+
+      <section class="table-card">
+        <div class="table-head">
+          <h2>Actions</h2>
+          <div class="table-actions">
+            <button type="button" class="icon-btn" (click)="reload()" data-tooltip="Actualiser" aria-label="Actualiser">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="table-card" id="mt-file" *ngIf="role === 'TECHNICIEN'">
+        <div class="table-head">
+          <h2>File d'attente — a prendre en charge</h2>
+        </div>
+        <p class="list-loading" *ngIf="loadingFile">Chargement...</p>
+        <p class="empty" *ngIf="!loadingFile && fileAttente.length === 0">Rien en attente.</p>
+        <div class="table-scroll" *ngIf="!loadingFile && fileAttente.length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Equipement</th>
+              <th>Description</th>
+              <th>Etape</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let m of fileAttente; trackBy: trackM">
+              <td>{{ m.id }}</td>
+              <td>{{ maintenanceEquipementLabel(m) }}</td>
+              <td>{{ m.description }}</td>
+              <td>
+                <app-maintenance-stepper [statut]="m.statutMaintenance" [compact]="true"></app-maintenance-stepper>
+              </td>
+              <td class="row-actions">
+                <button type="button" class="icon-btn" (click)="openDetail(m)" data-tooltip="Voir detail" aria-label="Voir detail">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  *ngIf="canPrendre(m)"
+                  (click)="prendre(m)"
+                  [disabled]="actionLoading"
+                  data-tooltip="Prendre en charge"
+                  aria-label="Prendre en charge"
+                >
+                  <i class="bi bi-person-check"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section class="table-card" id="mt-liste">
+        <div class="table-head">
+          <h2>{{ listeHeading }}</h2>
+        </div>
+        <p class="list-loading" *ngIf="loadingListe">Chargement...</p>
+        <p class="empty" *ngIf="!loadingListe && listePrincipale.length === 0">
+          Aucun signalement de panne pour le moment.
+        </p>
+        <div class="table-scroll" *ngIf="!loadingListe && listePrincipale.length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Equipement</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Suivi</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let m of listePrincipale; trackBy: trackM">
+              <td>{{ m.id }}</td>
+              <td>{{ maintenanceEquipementLabel(m) }}</td>
+              <td>{{ m.type || '—' }}</td>
+              <td>{{ m.dateMaintenance || '—' }}</td>
+              <td class="stepper-cell">
+                <app-maintenance-stepper [statut]="m.statutMaintenance" [compact]="true"></app-maintenance-stepper>
+              </td>
+              <td class="row-actions">
+                <button type="button" class="icon-btn" (click)="openDetail(m)" data-tooltip="Voir detail" aria-label="Voir detail">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  *ngIf="canCloturer(m)"
+                  (click)="cloturer(m)"
+                  [disabled]="actionLoading"
+                  data-tooltip="Cloturer"
+                  aria-label="Cloturer"
+                >
+                  <i class="bi bi-check2-circle"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+</app-page>
+
+<section class="modal-backdrop" *ngIf="showDetailModal">
+  <article class="modal-card modal-wide" role="dialog" aria-modal="true">
+    <div class="modal-head-row">
+      <h3>Detail maintenance #{{ detailFocus?.id }}</h3>
+      <button type="button" class="icon-close" (click)="closeDetail()" aria-label="Fermer">×</button>
+    </div>
+    <p class="list-loading" *ngIf="loadingDetail">Chargement...</p>
+    <ng-container *ngIf="!loadingDetail && detailFocus">
+      <section class="maint-detail-block" aria-label="Suivi des etapes">
+        <h4 class="detail-section-title">Suivi de l'intervention</h4>
+        <app-maintenance-stepper [statut]="detailFocus.statutMaintenance"></app-maintenance-stepper>
+      </section>
+
+      <section class="detail-report maint-detail-block">
+        <h4 class="detail-report-title">Informations de la panne</h4>
+        <dl class="detail-report-grid">
+          <div class="detail-report-row">
+            <dt>Statut</dt>
+            <dd><span [class]="maintenancePillClass(detailFocus.statutMaintenance)">{{ maintenanceStatutLabel(detailFocus.statutMaintenance) }}</span></dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Type</dt>
+            <dd>{{ detailFocus.type || '—' }}</dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Description</dt>
+            <dd>{{ detailFocus.description || '—' }}</dd>
+          </div>
+          <div class="detail-report-row">
+            <dt>Date</dt>
+            <dd>{{ detailFocus.dateMaintenance || '—' }}</dd>
+          </div>
+          <div class="detail-report-row" *ngIf="detailFocus.technicienId">
+            <dt>Technicien</dt>
+            <dd>#{{ detailFocus.technicienId }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <ng-container *ngIf="detailEquipement">
+        <div class="equip-summary">
+          <p><strong>{{ detailEquipement.identifiant || ('#' + detailEquipement.id) }}</strong> — {{ detailEquipement.nom }}</p>
+          <p class="muted">{{ detailEquipement.description }}</p>
+          <p>
+            Statut equipement :
+            <span [class]="equipementStatutClass(detailEquipement.statut)">{{ detailEquipement.statut || '—' }}</span>
+          </p>
+        </div>
+        <h4 class="timeline-title">Historique sur cet equipement</h4>
+        <ul class="timeline">
+          <li *ngFor="let step of detailTimeline; trackBy: trackM" [class.focus]="step.id === detailFocus?.id">
+            <div class="timeline-dot" [ngClass]="maintenanceDotClass(step.statutMaintenance)"></div>
+            <div class="timeline-body">
+              <app-maintenance-stepper [statut]="step.statutMaintenance" [compact]="true"></app-maintenance-stepper>
+              <p class="timeline-desc">{{ step.description }}</p>
+              <p class="muted small">#{{ step.id }} — {{ step.type }}</p>
+            </div>
+          </li>
+        </ul>
+      </ng-container>
+
+      <div class="modal-actions" *ngIf="detailFocus && (canPrendre(detailFocus) || canCloturer(detailFocus))">
+        <button type="button" *ngIf="canPrendre(detailFocus)" (click)="prendre(detailFocus)" [disabled]="actionLoading">
+          Prendre en charge
+        </button>
+        <button type="button" class="danger-text" *ngIf="canCloturer(detailFocus)" (click)="cloturer(detailFocus)" [disabled]="actionLoading">
+          Cloturer
+        </button>
+      </div>
+    </ng-container>
+  </article>
+</section>
+
+<section class="modal-backdrop" *ngIf="modalMessage">
+  <article class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-card-head">
+      <h3>{{ modalTitle }}</h3>
+      <button type="button" class="icon-close" (click)="closeToast()" aria-label="Fermer">×</button>
+    </div>
+    <p>{{ modalMessage }}</p>
+  </article>
+</section>
