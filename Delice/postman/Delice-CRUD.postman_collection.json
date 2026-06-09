@@ -1,0 +1,606 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-delice-crud",
+		"name": "Delice — CRUD complet",
+		"description": "Tests CRUD pour l'API Delice (Spring Boot).\n\n**Ordre recommandé**\n1. Catégories → noter l'`id` retourné pour `categorieId`.\n2. **Rôles** → `POST /api/roles` avec `{ \"nom\": \"ADMIN\" }` (ou `TECHNICIEN`) avant les utilisateurs.\n3. Utilisateurs → le champ `role` doit être le **nom** exact d'un rôle existant.\n4. Équipements → `statut` : `ACTIF`, `EN_MAINTENANCE` ou `HORS_SERVICE`.\n5. Affectations (utilisateur + équipement existants).\n6. Maintenances (équipement + technicien = utilisateur existant).\n\n**Variable** : `baseUrl` = `http://localhost:8080` (adapter si besoin).\n\nRemplacez `1` dans les URLs GetById / Update / Delete par les vrais IDs après création.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "jwt",
+			"value": ""
+		}
+	],
+	"item": [
+			{
+				"name": "Auth (JWT)",
+				"item": [
+					{
+						"name": "Login — POST (copy token)",
+						"request": {
+							"method": "POST",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": {
+								"mode": "raw",
+								"raw": "{\n  \"usernameOrEmail\": \"admin\",\n  \"password\": \"admin123\"\n}"
+							},
+							"url": "{{baseUrl}}/api/auth/login"
+						}
+					}
+					,
+					{
+						"name": "Change my password — PATCH",
+						"request": {
+							"method": "PATCH",
+							"header": [
+								{
+									"key": "Authorization",
+									"value": "Bearer {{jwt}}"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": {
+								"mode": "raw",
+								"raw": "{\n  \"newPassword\": \"newPass123\"\n}"
+							},
+							"url": "{{baseUrl}}/api/users/me/password"
+						}
+					},
+					{
+						"name": "Forgot password — POST",
+						"request": {
+							"method": "POST",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": {
+								"mode": "raw",
+								"raw": "{\n  \"email\": \"admin@example.com\"\n}"
+							},
+							"url": "{{baseUrl}}/api/auth/forgot-password"
+						}
+					},
+					{
+						"name": "Reset password — POST",
+						"request": {
+							"method": "POST",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": {
+								"mode": "raw",
+								"raw": "{\n  \"token\": \"PUT_TOKEN_FROM_EMAIL_HERE\",\n  \"newPassword\": \"newPass123\"\n}"
+							},
+							"url": "{{baseUrl}}/api/auth/reset-password"
+						}
+					}
+				]
+			},
+		{
+			"name": "Catégories",
+			"item": [
+				{
+					"name": "Create — POST catégorie",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nom\": \"Outillage\",\n  \"description\": \"Petit outillage de production\"\n}"
+						},
+						"url": "{{baseUrl}}/api/categories"
+					}
+				},
+				{
+					"name": "Read all — GET",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt}}"
+							}
+						],
+						"url": "{{baseUrl}}/api/categories"
+					}
+				},
+				{
+					"name": "Read one — GET by id",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt}}"
+							}
+						],
+						"url": "{{baseUrl}}/api/categories/1"
+					}
+				},
+				{
+					"name": "Update — PUT",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nom\": \"Outillage mis à jour\",\n  \"description\": \"Nouvelle description\"\n}"
+						},
+						"url": "{{baseUrl}}/api/categories/1"
+					}
+				},
+				{
+					"name": "Delete — DELETE",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt}}"
+							}
+						],
+						"url": "{{baseUrl}}/api/categories/1"
+					}
+				}
+			]
+		},
+		{
+			"name": "Rôles",
+			"item": [
+				{
+					"name": "Create — POST rôle",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nom\": \"ADMIN\"\n}"
+						},
+						"url": "{{baseUrl}}/api/roles"
+					}
+				},
+				{
+					"name": "Read all — GET",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/roles"
+					}
+				},
+				{
+					"name": "Read one — GET by id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/roles/1"
+					}
+				},
+				{
+					"name": "Update — PUT",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nom\": \"ADMIN\"\n}"
+						},
+						"url": "{{baseUrl}}/api/roles/1"
+					}
+				},
+				{
+					"name": "Delete — DELETE",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/roles/1"
+					}
+				}
+			]
+		},
+		{
+			"name": "Utilisateurs",
+			"item": [
+				{
+					"name": "Create — POST utilisateur",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nomUtilisateur\": \"jdupont\",\n  \"email\": \"jean.dupont@example.com\",\n  \"role\": \"ADMIN\"\n}"
+						},
+						"url": "{{baseUrl}}/api/users"
+					}
+				},
+				{
+					"name": "Read all — GET",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/users"
+					}
+				},
+				{
+					"name": "Read one — GET by id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/users/1"
+					}
+				},
+				{
+					"name": "Update — PUT",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nomUtilisateur\": \"jdupont\",\n  \"email\": \"jean.nouveau@example.com\",\n  \"role\": \"ADMIN\"\n}"
+						},
+						"url": "{{baseUrl}}/api/users/1"
+					}
+				},
+				{
+					"name": "Delete — DELETE",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/users/1"
+					}
+				},
+				{
+					"name": "Archive — PATCH (actif=false)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": "{{baseUrl}}/api/users/1/archive"
+					}
+				},
+				{
+					"name": "Désarchiver — PATCH (actif=true)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": "{{baseUrl}}/api/users/1/dearchive"
+					}
+				}
+			]
+		},
+		{
+			"name": "Équipements",
+			"item": [
+				{
+					"name": "Create — POST équipement (sans catégorie)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nom\": \"Convoyeur ligne A\",\n  \"description\": \"Convoyeur principal\",\n  \"statut\": \"ACTIF\",\n  \"dateAjout\": \"2026-04-12\"\n}"
+						},
+						"url": "{{baseUrl}}/api/equipements"
+					}
+				},
+				{
+					"name": "Create — POST avec categorieId",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nom\": \"Machine avec catégorie\",\n  \"description\": \"...\",\n  \"statut\": \"ACTIF\",\n  \"dateAjout\": \"2026-04-12\",\n  \"categorieId\": 1\n}"
+						},
+						"url": "{{baseUrl}}/api/equipements",
+						"description": "Remplacez 1 par l'id d'une catégorie existante (GET /api/categories)."
+					}
+				},
+				{
+					"name": "Read all — GET",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/equipements"
+					}
+				},
+				{
+					"name": "Read one — GET by id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/equipements/1"
+					}
+				},
+				{
+					"name": "Update — PUT",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nom\": \"Convoyeur ligne A (révisé)\",\n  \"description\": \"Maintenance effectuée\",\n  \"statut\": \"EN_MAINTENANCE\",\n  \"dateAjout\": \"2026-04-12\",\n  \"categorieId\": 1\n}"
+						},
+						"url": "{{baseUrl}}/api/equipements/1"
+					}
+				},
+				{
+					"name": "Changer statut seulement — PATCH",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": "{{baseUrl}}/api/equipements/1/statut?statut=HORS_SERVICE"
+					}
+				},
+				{
+					"name": "Delete — DELETE",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/equipements/1"
+					}
+				}
+			]
+		},
+		{
+			"name": "Affectations",
+			"item": [
+				{
+					"name": "Create — POST affectation",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"utilisateurId\": 1,\n  \"equipementId\": 1,\n  \"dateDebut\": \"2026-04-01\",\n  \"dateFin\": \"2026-12-31\"\n}"
+						},
+						"url": "{{baseUrl}}/api/affectations"
+					}
+				},
+				{
+					"name": "Read all — GET",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/affectations"
+					}
+				},
+				{
+					"name": "Read one — GET by id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/affectations/1"
+					}
+				},
+				{
+					"name": "Update — PUT",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"utilisateurId\": 1,\n  \"equipementId\": 1,\n  \"dateDebut\": \"2026-05-01\",\n  \"dateFin\": \"2027-04-30\"\n}"
+						},
+						"url": "{{baseUrl}}/api/affectations/1"
+					}
+				},
+				{
+					"name": "Delete — DELETE",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/affectations/1"
+					}
+				},
+				{
+					"name": "Affectations actives par utilisateur — GET",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/affectations/utilisateur/1"
+					}
+				},
+				{
+					"name": "Équipements affectés par utilisateur — GET",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/affectations/utilisateur/1/equipements"
+					}
+				},
+				{
+					"name": "Historique — GET (inclut supprimés/archivés)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/affectations/historique"
+					}
+				},
+				{
+					"name": "Historique par utilisateur — GET",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/affectations/historique/utilisateur/1"
+					}
+				}
+			]
+		},
+		{
+			"name": "Maintenances",
+			"item": [
+				{
+					"name": "Create — POST maintenance",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"equipementId\": 1,\n  \"technicienId\": 1,\n  \"description\": \"Contrôle périodique\",\n  \"type\": \"PREVENTIVE\",\n  \"dateMaintenance\": \"2026-04-12\"\n}"
+						},
+						"url": "{{baseUrl}}/api/maintenances"
+					}
+				},
+				{
+					"name": "Create — POST maintenance (change statut équipement)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"equipementId\": 1,\n  \"technicienId\": 1,\n  \"description\": \"Mise en maintenance\",\n  \"type\": \"CORRECTIVE\",\n  \"dateMaintenance\": \"2026-04-12\",\n  \"statutEquipement\": \"EN_MAINTENANCE\"\n}"
+						},
+						"url": "{{baseUrl}}/api/maintenances"
+					}
+				},
+				{
+					"name": "Read all — GET",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/maintenances"
+					}
+				},
+				{
+					"name": "Read one — GET by id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/maintenances/1"
+					}
+				},
+				{
+					"name": "Update — PUT",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"equipementId\": 1,\n  \"technicienId\": 1,\n  \"description\": \"Contrôle terminé\",\n  \"type\": \"PREVENTIVE\",\n  \"dateMaintenance\": \"2026-04-15\"\n}"
+						},
+						"url": "{{baseUrl}}/api/maintenances/1"
+					}
+				},
+				{
+					"name": "Delete — DELETE",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/maintenances/1"
+					}
+				},
+				{
+					"name": "Historique — GET (inclut supprimés/archivés)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/maintenances/historique"
+					}
+				},
+				{
+					"name": "Historique par équipement — GET",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/maintenances/historique/equipement/1"
+					}
+				}
+			]
+		}
+	]
+}
